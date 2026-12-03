@@ -33,12 +33,10 @@ const usedCommands = computed(() => {
 })
 
 const plainSummary = computed(() => {
-  const kw = (props.keywords || []).filter(Boolean).join('、')
   const cmds = usedCommands.value.slice(0, 6).join('、')
-  const head = props.title ? `本题（${props.title}）` : '本题'
-  const kwPart = kw ? `涉及${kw}等知识点，` : ''
-  const cmdPart = cmds ? `会用到 ${cmds} 等海龟绘图命令，` : ''
-  return `${head}可以直接在浏览器里运行 Python 海龟绘图代码：${kwPart}${cmdPart}无需安装环境即可看到绘制结果，修改参数还能观察图形变化。`
+  const head = props.title ? `${props.title}` : '本题'
+  const cmdPart = cmds ? `，用到 ${cmds} 等命令` : ''
+  return `${head}可直接在浏览器运行 Python 海龟绘图代码${cmdPart}。`
 })
 
 
@@ -641,7 +639,7 @@ const hasCode = computed(() => Boolean(props.code && props.code.trim()))
     </noscript>
 
     <p class="turtle-runner__foot">
-      提示：本页在浏览器内模拟运行常见 turtle 命令（前进 / 转向 / 画圆 / 抬笔落笔 / 填色等），改个参数就能看到不同图案。
+      提示：本页在浏览器内模拟运行常见 turtle 命令，改个参数就能看到不同图案。
       <span v-if="!hasCode">（本页暂无可运行的参考代码）</span>
     </p>
   </section>

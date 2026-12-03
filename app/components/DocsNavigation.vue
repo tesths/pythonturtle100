@@ -59,12 +59,6 @@ const indexItems = computed(() => [
   }
 ])
 
-const recentItems = computed(() => site.posts.slice(0, 6).map((post: any) => ({
-  label: post.title.replace('Python 海龟绘图 100 题——', ''),
-  icon: 'i-lucide-file-text',
-  to: post.url,
-  active: currentPath.value === normalize(post.url)
-})))
 </script>
 
 <template>
@@ -105,15 +99,5 @@ const recentItems = computed(() => site.posts.slice(0, 6).map((post: any) => ({
       />
     </div>
 
-    <div v-if="!props.mobile" class="docs-navigation-group">
-      <p class="docs-navigation-label">最近更新</p>
-      <UNavigationMenu
-        :items="recentItems"
-        orientation="vertical"
-        color="neutral"
-        variant="link"
-        class="w-full docs-navigation-recent"
-      />
-    </div>
   </nav>
 </template>
