@@ -16,7 +16,7 @@ const count = COLORS.length
 const siteUrl = site.url
 const canonicalUrl = siteUrl + '/en/python-turtle-colors/'
 const ogImage = siteUrl + '/og-default.png'
-const TITLE = 'Python Turtle Colors: Full Color-Name List with RGB & Hex Codes'
+const TITLE = 'Python Turtle Colors: Full List with RGB & Hex Codes'
 const DESC = 'Complete 151-color reference for Python turtle: every color name with its RGB value, hex code, and copy-paste code. Includes colormode() guide, random & rainbow color examples, and the names that silently fail.'
 
 // --- reactive UI state -----------------------------------------------------
