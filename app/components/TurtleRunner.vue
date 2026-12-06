@@ -7,32 +7,64 @@ const props = defineProps<{
   code: string
   title?: string
   keywords?: string[]
+  lang?: 'zh' | 'en'
 }>()
+
+// UI copy switches with `lang` so the same runner serves Chinese pages and the
+// English /en/ pages without leaking Chinese text into English pages.
+const isEn = computed(() => props.lang === 'en')
+const t = computed(() => isEn.value
+  ? {
+      ariaLabel: 'Run Python turtle code in the browser',
+      heading: 'Run it live — change the numbers, hit Run to see the result',
+      copy: 'Copy code', copied: 'Copied', reset: 'Reset', run: '▶ Run',
+      placeholder: 'Press “▶ Run” to see the drawing',
+      noscript: 'Running live needs JavaScript enabled in your browser; you can also copy the full reference code above and run it in your own Python environment.',
+      hint: 'This page simulates common turtle commands in your browser — tweak a number to get a different shape.',
+      noCode: ' (no runnable reference code on this page)'
+    }
+  : {
+      ariaLabel: '在线运行 Python 海龟绘图',
+      heading: '在线运行 · 改一改数字，点运行看效果',
+      copy: '复制代码', copied: '已复制', reset: '重置', run: '▶ 运行',
+      placeholder: '点「▶ 运行」查看绘制结果',
+      noscript: '在线运行需要浏览器启用 JavaScript；你也可以直接复制上方「答案」中的完整参考代码，在自己的 Python 环境里运行。',
+      hint: '提示：本页在浏览器内模拟运行常见 turtle 命令，改个参数就能看到不同图案。',
+      noCode: '（本页暂无可运行的参考代码）'
+    })
 
 // 一段对所有用户与搜索引擎都可见的真实文字，说明本题的可运行能力与核心命令，
 // 让该区域成为「可被抓取的内容增量」，而不是纯客户端工具。
 const usedCommands = computed(() => {
   const src = String(props.code || '')
-  const map: Record<string, string> = {
-    fd: '前进', forward: '前进', bk: '后退', back: '后退', backward: '后退',
-    rt: '右转', right: '右转', lt: '左转', left: '左转',
-    circle: '画圆/圆弧', goto: '移动到坐标', setpos: '移动到坐标', home: '回到原点',
-    pu: '抬笔', penup: '抬笔', pd: '落笔', pendown: '落笔',
-    pencolor: '设定画笔颜色', fillcolor: '设定填充颜色', color: '设定颜色',
-    pensize: '设定画笔粗细', begin_fill: '开始填充', end_fill: '结束填充',
-    dot: '画点', write: '写文字', seth: '设定朝向', setheading: '设定朝向',
-    speed: '设定速度', hideturtle: '隐藏海龟'
+  const en = isEn.value
+  const map: Record<string, [string, string]> = {
+    fd: ['前进', 'forward'], forward: ['前进', 'forward'], bk: ['后退', 'back'], back: ['后退', 'back'], backward: ['后退', 'back'],
+    rt: ['右转', 'turn right'], right: ['右转', 'turn right'], lt: ['左转', 'turn left'], left: ['左转', 'turn left'],
+    circle: ['画圆/圆弧', 'draw circle/arc'], goto: ['移动到坐标', 'goto'], setpos: ['移动到坐标', 'goto'], home: ['回到原点', 'home'],
+    pu: ['抬笔', 'pen up'], penup: ['抬笔', 'pen up'], pd: ['落笔', 'pen down'], pendown: ['落笔', 'pen down'],
+    pencolor: ['设定画笔颜色', 'set pen color'], fillcolor: ['设定填充颜色', 'set fill color'], color: ['设定颜色', 'set color'],
+    pensize: ['设定画笔粗细', 'set pen size'], begin_fill: ['开始填充', 'begin fill'], end_fill: ['结束填充', 'end fill'],
+    dot: ['画点', 'draw dot'], write: ['写文字', 'write text'], seth: ['设定朝向', 'set heading'], setheading: ['设定朝向', 'set heading'],
+    speed: ['设定速度', 'set speed'], hideturtle: ['隐藏海龟', 'hide turtle']
   }
   const found: string[] = []
   for (const key of Object.keys(map)) {
     const re = new RegExp(`\\.${key}\\s*\\(`)
-    const label = map[key]
+    const pair = map[key]
+    const label = pair ? (en ? pair[1] : pair[0]) : undefined
     if (label && re.test(src) && !found.includes(label)) found.push(label)
   }
   return found
 })
 
 const plainSummary = computed(() => {
+  if (isEn.value) {
+    const cmds = usedCommands.value.slice(0, 6).join(', ')
+    const head = props.title ? `${props.title}` : 'This example'
+    const cmdPart = cmds ? `, using ${cmds}` : ''
+    return `${head} runs live in your browser — Python turtle code you can edit${cmdPart}.`
+  }
   const cmds = usedCommands.value.slice(0, 6).join('、')
   const head = props.title ? `${props.title}` : '本题'
   const cmdPart = cmds ? `，用到 ${cmds} 等命令` : ''
@@ -592,18 +624,18 @@ const hasCode = computed(() => Boolean(props.code && props.code.trim()))
 </script>
 
 <template>
-  <section class="turtle-runner" aria-label="在线运行 Python 海龟绘图">
+  <section class="turtle-runner" :aria-label="t.ariaLabel">
     <header class="turtle-runner__head">
       <div class="turtle-runner__title">
         <span class="turtle-runner__dot" />
-        在线运行 · 改一改数字，点运行看效果
+        {{ t.heading }}
       </div>
       <div class="turtle-runner__actions">
         <button type="button" class="tr-btn tr-btn--ghost" @click="copyCode">
-          {{ copied ? '已复制' : '复制代码' }}
+          {{ copied ? t.copied : t.copy }}
         </button>
-        <button type="button" class="tr-btn tr-btn--ghost" @click="resetToOriginal">重置</button>
-        <button type="button" class="tr-btn tr-btn--primary" @click="run">▶ 运行</button>
+        <button type="button" class="tr-btn tr-btn--ghost" @click="resetToOriginal">{{ t.reset }}</button>
+        <button type="button" class="tr-btn tr-btn--primary" @click="run">{{ t.run }}</button>
       </div>
     </header>
 
@@ -618,7 +650,7 @@ const hasCode = computed(() => Boolean(props.code && props.code.trim()))
           autocapitalize="off"
           autocomplete="off"
           autocorrect="off"
-          aria-label="Python 绘图代码编辑器"
+          :aria-label="isEn ? 'Python drawing code editor' : 'Python 绘图代码编辑器'"
         />
       </div>
       <div class="turtle-runner__stage">
@@ -627,20 +659,20 @@ const hasCode = computed(() => Boolean(props.code && props.code.trim()))
           {{ errorMessage }}
         </div>
         <div v-else-if="!ranOnce && status !== 'running'" class="turtle-runner__hint">
-          点「▶ 运行」查看绘制结果
+          {{ t.placeholder }}
         </div>
       </div>
     </div>
 
     <noscript>
       <p class="turtle-runner__noscript">
-        在线运行需要浏览器启用 JavaScript；你也可以直接复制上方「答案」中的完整参考代码，在自己的 Python 环境里运行。
+        {{ t.noscript }}
       </p>
     </noscript>
 
     <p class="turtle-runner__foot">
-      提示：本页在浏览器内模拟运行常见 turtle 命令，改个参数就能看到不同图案。
-      <span v-if="!hasCode">（本页暂无可运行的参考代码）</span>
+      {{ t.hint }}
+      <span v-if="!hasCode">{{ t.noCode }}</span>
     </p>
   </section>
 </template>

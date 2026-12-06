@@ -412,6 +412,26 @@ const routes = [
   '/archives/',
   // English landing pages (hand-built Vue pages, not content posts).
   '/en/python-turtle-colors/',
+  '/en/python-turtle-square/',
+  '/en/python-turtle-triangle/',
+  '/en/python-turtle-star/',
+  '/en/python-turtle-circle/',
+  '/en/python-turtle-spiral/',
+  '/en/python-turtle-hexagon/',
+  '/en/python-turtle-pentagon/',
+  '/en/python-turtle-rectangle/',
+  '/en/python-turtle-rocket/',
+  '/en/python-turtle-cross/',
+  '/en/python-turtle-dotted-line/',
+  '/en/python-turtle-six-point-star/',
+  '/en/python-turtle-spiral-square/',
+  '/en/python-turtle-flower/',
+  '/en/python-turtle-butterfly/',
+  '/en/python-turtle-umbrella/',
+  '/en/python-turtle-staircase/',
+  '/en/python-turtle-branch/',
+  '/en/python-turtle-fan/',
+  '/en/python-turtle-concentric-circles/',
   ...posts.map((post) => post.url),
   ...categories.map((item) => item.url),
   ...tags.map((item) => item.url),
@@ -427,6 +447,15 @@ const sitemapRoutes = routes.filter(isSitemapRoute)
 const sitemapEntries = [...new Map(sitemapRoutes.map((route) => [route, { loc: siteUrl(route), lastmod: '' }])).values()]
 // Hand-built English landing pages get an explicit lastmod so crawlers see freshness.
 const handBuiltLastmod = { '/en/python-turtle-colors/': '2026-12-06' }
+for (const slugRoute of [
+  '/en/python-turtle-square/', '/en/python-turtle-triangle/', '/en/python-turtle-star/',
+  '/en/python-turtle-circle/', '/en/python-turtle-spiral/', '/en/python-turtle-hexagon/',
+  '/en/python-turtle-pentagon/', '/en/python-turtle-rectangle/', '/en/python-turtle-rocket/',
+  '/en/python-turtle-cross/', '/en/python-turtle-dotted-line/', '/en/python-turtle-six-point-star/',
+  '/en/python-turtle-spiral-square/', '/en/python-turtle-flower/', '/en/python-turtle-butterfly/',
+  '/en/python-turtle-umbrella/', '/en/python-turtle-staircase/', '/en/python-turtle-branch/',
+  '/en/python-turtle-fan/', '/en/python-turtle-concentric-circles/'
+]) handBuiltLastmod[slugRoute] = '2026-12-06'
 for (const entry of sitemapEntries) {
   const routePath = normalizePath(new URL(entry.loc).pathname)
   const post = posts.find((item) => item.url === routePath)
