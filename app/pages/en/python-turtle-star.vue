@@ -46,7 +46,9 @@ useHead({
   htmlAttrs: { lang: 'en' },
   link: [
     { rel: 'canonical', href: canonicalUrl },
-    { rel: 'alternate', hreflang: 'en', href: canonicalUrl }
+    { rel: 'alternate', hreflang: 'en', href: "https://www.pythonturtle100.com/en/python-turtle-star/" },
+    { rel: 'alternate', hreflang: 'zh-CN', href: "https://www.pythonturtle100.com/turtle100-25/" },
+    { rel: 'alternate', hreflang: 'x-default', href: "https://www.pythonturtle100.com/en/python-turtle-star/" }
   ],
   script: [
     {

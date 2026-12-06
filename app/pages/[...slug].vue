@@ -267,6 +267,30 @@ const socialImage = computed(() => post.value?.thumbnail
   ? new URL(post.value.thumbnail, siteUrl).toString()
   : defaultOgImage)
 
+// Reciprocal hreflang: Chinese question pages that have an English counterpart
+// under /en/python-turtle-<slug>/ point to it (and to themselves as zh-CN), so
+// Google treats the two as one page in two languages instead of duplicates.
+const EN_COUNTERPARTS: Record<number, string> = {
+  3: 'square', 4: 'triangle', 25: 'star', 22: 'circle', 72: 'spiral',
+  21: 'hexagon', 20: 'pentagon', 9: 'rectangle', 80: 'rocket', 8: 'cross',
+  24: 'dotted-line', 77: 'six-point-star', 68: 'spiral-square', 93: 'flower',
+  92: 'butterfly', 67: 'umbrella', 34: 'staircase', 79: 'branch', 81: 'fan',
+  73: 'concentric-circles'
+}
+const alternateLinks = computed(() => {
+  const num = problemNumber.value
+  if (!Number.isFinite(num)) return []
+  const slug = EN_COUNTERPARTS[num]
+  if (!slug) return []
+  const enUrl = new URL(`/en/python-turtle-${slug}/`, siteUrl).toString()
+  const zhUrl = canonicalUrl.value
+  return [
+    { rel: 'alternate', hreflang: 'zh-CN', href: zhUrl },
+    { rel: 'alternate', hreflang: 'en', href: enUrl },
+    { rel: 'alternate', hreflang: 'x-default', href: zhUrl }
+  ]
+})
+
 const breadcrumbs = computed(() => {
   const items = [
     { name: '首页', item: siteUrl + '/' }
@@ -334,7 +358,10 @@ useSeoMeta({
 })
 
 useHead({
-  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+  link: [
+    { rel: 'canonical', href: canonicalUrl.value },
+    ...alternateLinks.value
+  ],
   script: [
     {
       type: 'application/ld+json',

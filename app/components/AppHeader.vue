@@ -8,6 +8,13 @@ const items = computed(() => site.menu.map((item: any) => ({
   ...item,
   active: route.path === item.to || (item.to !== '/' && route.path.startsWith(item.to))
 })))
+
+// Language switch: on English pages link back to the Chinese site, otherwise
+// offer the English color cheat sheet as the entry point to the /en section.
+const isEnglish = computed(() => route.path.startsWith('/en/'))
+const langSwitch = computed(() => isEnglish.value
+  ? { label: '中文', to: '/', icon: 'i-lucide-languages' }
+  : { label: 'EN', to: '/en/python-turtle-colors/', icon: 'i-lucide-languages' })
 </script>
 
 <template>
@@ -36,6 +43,15 @@ const items = computed(() => site.menu.map((item: any) => ({
     />
 
     <template #right>
+      <UButton
+        :to="langSwitch.to"
+        :label="langSwitch.label"
+        :icon="langSwitch.icon"
+        color="neutral"
+        variant="ghost"
+        class="lang-switch"
+        :aria-label="isEnglish ? 'Switch to Chinese' : 'Switch to English'"
+      />
       <LazyAppSearch />
       <UButton
         to="/posts/"
