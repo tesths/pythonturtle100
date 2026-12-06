@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import site from '#content-data/site.json'
 
-definePageMeta({ layout: false })
-
+// English single-question page. Same component structure and prose styles
+// (.post-content) as the Chinese question pages, English copy, no Chinese nav.
 const siteUrl = site.url
 const canonicalUrl = siteUrl + "/en/python-turtle-concentric-circles/"
 const ogImage = siteUrl + '/og-default.png'
@@ -10,21 +10,22 @@ const TITLE = "How to Draw Concentric Circles in Python Turtle"
 const DESC = "Concentric circles are a set of circles sharing one centre, each a bit larger. Loop, draw a circle, nudge back to the centre, grow the radius, and repeat."
 
 const CODE = "import turtle as t\ns = 20\nfor i in range(0, 5):\n    t.circle(-s)\n    t.lt(90)\n    t.pu()\n    t.fd(10)\n    t.pd()\n    t.rt(90)\n    s = s + 10"
-const KEYPOINTS: string[] = ["`s = 20` is the first radius.","`for i in range(0, 5)` draws 5 circles.","`t.circle(-s)` draws a circle of radius `s`.","`t.pu()` / `t.fd(10)` / `t.pd()` nudge back toward the centre; `s = s + 10` grows the radius."]
-const STEPS: { name: string; text: string; pos: number }[] = [{"name":"Draw one circle","text":"`t.circle(-s)` draws a full circle of the current radius.","pos":1},{"name":"Realign to the centre","text":"A small pen-up move (`t.fd(10)`) repositions the turtle so the next circle stays centred.","pos":2},{"name":"Grow and repeat","text":"`s = s + 10` increases the radius, and the loop draws the next, larger circle around the same centre.","pos":3}]
-const MISTAKES: string[] = ["Forgetting to grow `s` — you redraw the same circle.","Skipping the realignment move — the circles drift off-centre.","Growing `s` too much — the rings stop looking concentric."]
-const PRACTICE = "Change `s = s + 10` to `+ 20`, or the loop to `range(0, 8)`, for more widely spaced or more numerous rings."
-const PRACTICE_HTML = computed(() => PRACTICE.replace(/`([^`]+)`/g, '<code>$1</code>'))
+const BODY_HTML = "<p>Five circles share the same centre with radii growing by 10 each time (20, 30, 40, 50, 60). After each circle the turtle steps a little to realign before drawing the next, larger one.</p>\n          <h2 id=\"the-code\">The code</h2>\n          <div class=\"nuxt-code-panel\" data-code-panel><div class=\"nuxt-code-toolbar\"><span>Python</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code>import turtle as t\ns = 20\nfor i in range(0, 5):\n    t.circle(-s)\n    t.lt(90)\n    t.pu()\n    t.fd(10)\n    t.pd()\n    t.rt(90)\n    s = s + 10</code></pre></div>\n          <h2 id=\"how-it-works\">How it works</h2>\n          <ul><li><code>s = 20</code> is the first radius.</li><li><code>for i in range(0, 5)</code> draws 5 circles.</li><li><code>t.circle(-s)</code> draws a circle of radius <code>s</code>.</li><li><code>t.pu()</code> / <code>t.fd(10)</code> / <code>t.pd()</code> nudge back toward the centre; <code>s = s + 10</code> grows the radius.</li></ul>\n          <h2 id=\"step-by-step\">Step by step</h2>\n          <ol><li><strong>Draw one circle.</strong> <code>t.circle(-s)</code> draws a full circle of the current radius.</li><li><strong>Realign to the centre.</strong> A small pen-up move (<code>t.fd(10)</code>) repositions the turtle so the next circle stays centred.</li><li><strong>Grow and repeat.</strong> <code>s = s + 10</code> increases the radius, and the loop draws the next, larger circle around the same centre.</li></ol>\n          <h2 id=\"common-mistakes\">Common mistakes</h2>\n          <ul><li>Forgetting to grow <code>s</code> — you redraw the same circle.</li><li>Skipping the realignment move — the circles drift off-centre.</li><li>Growing <code>s</code> too much — the rings stop looking concentric.</li></ul>\n          <h2 id=\"try-it-yourself\">Try it yourself</h2>\n          <p>Change <code>s = s + 10</code> to <code>+ 20</code>, or the loop to <code>range(0, 8)</code>, for more widely spaced or more numerous rings.</p>\n          <h2 id=\"faq\">Frequently asked questions</h2>\n          <h3>How do I draw concentric circles in Python turtle?</h3>\n          <p>Loop drawing <code>t.circle(radius)</code> while increasing the radius each time, nudging back to the centre between circles: <code>s = 20; for i in range(5): t.circle(-s); ...; s = s + 10</code>.</p>\n          <h3>How do I keep circles centred in turtle?</h3>\n          <p>After each circle, lift the pen and move a small amount to realign near the original centre before drawing the next, larger circle.</p>\n          <h2 id=\"more\">More Python turtle tutorials</h2>\n          <p>New to turtle colors? Start with the <a href=\"/en/python-turtle-colors/\">full color-name chart</a>, then browse the <a href=\"/\">Python turtle tutorials</a>.</p>"
 const FAQ: [string,string][] = [["How do I draw concentric circles in Python turtle?","Loop drawing `t.circle(radius)` while increasing the radius each time, nudging back to the centre between circles: `s = 20; for i in range(5): t.circle(-s); ...; s = s + 10`."],["How do I keep circles centred in turtle?","After each circle, lift the pen and move a small amount to realign near the original centre before drawing the next, larger circle."]]
-const RUNNER_TITLE = 'Python turtle example'
+const STEPS = [{"name":"Draw one circle","text":"`t.circle(-s)` draws a full circle of the current radius.","pos":1},{"name":"Realign to the centre","text":"A small pen-up move (`t.fd(10)`) repositions the turtle so the next circle stays centred.","pos":2},{"name":"Grow and repeat","text":"`s = s + 10` increases the radius, and the loop draws the next, larger circle around the same centre.","pos":3}]
 
-const copied = ref(false)
-async function copyCode(){
-  try{
-    if(import.meta.client && navigator?.clipboard) await navigator.clipboard.writeText(CODE)
-    copied.value = true; setTimeout(()=>{copied.value=false},1200)
-  }catch(e){ copied.value=false }
-}
+// Build an English table of contents from the body's h2/h3 headings (uses their existing ids).
+const TOC = (() => {
+  const out: { label: string; id: string; to: string; depth: number }[] = []
+  const re = /<h([23])\b[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/gi
+  let m
+  while ((m = re.exec(BODY_HTML)) !== null) {
+    const id = m[2] || ''
+    const label = (m[3] || '').replace(/<[^>]+>/g,'').replace(/^#+\s*/,'').trim()
+    if (label && id) out.push({ label, id, to: '#' + id, depth: Number(m[1]) - 2 })
+  }
+  return out
+})()
 
 useSeoMeta({
   titleTemplate: '',
@@ -58,7 +59,7 @@ useHead({
         totalTime: 'PT3M',
         estimatedCost: { '@type': 'MonetaryAmount', currency: 'USD', value: '0' },
         tool: [{ '@type': 'HowToTool', name: 'Python 3 with the turtle module' }],
-        step: STEPS.map(st => ({ '@type': 'HowToStep', name: st.name, text: st.text, position: st.pos }))
+        step: STEPS.map((st: any) => ({ '@type': 'HowToStep', name: st.name, text: st.text, position: st.pos }))
       })
     },
     {
@@ -74,88 +75,41 @@ useHead({
 </script>
 
 <template>
-  <article class="en-shape-page">
-    <p class="eyebrow"><a href="/en/python-turtle-colors/">Python turtle</a> · drawing tutorial</p>
-    <h1>{{ TITLE }}</h1>
-    <p class="lead">{{ DESC }}</p>
+  <UContainer>
+    <UPage>
+      <template #right>
+        <DocsToc v-if="TOC.length" :links="TOC" lang="en" />
+      </template>
 
-    <p class="intro">{{ "Five circles share the same centre with radii growing by 10 each time (20, 30, 40, 50, 60). After each circle the turtle steps a little to realign before drawing the next, larger one." }}</p>
+      <div>
+        <UPageHeader
+          headline="Python turtle · drawing tutorial"
+          :title="TITLE"
+          :description="DESC"
+          class="docs-post-header"
+        >
+          <template #links>
+            <UBadge color="neutral" variant="subtle" icon="i-lucide-calendar-days">
+              2026-12-06
+            </UBadge>
+            <UBadge color="neutral" variant="outline" icon="i-lucide-tag">
+              tutorial
+            </UBadge>
+          </template>
+        </UPageHeader>
 
-    <section>
-      <h2>The code</h2>
-      <div class="snippet">
-        <div class="snippet-head"><span>Python</span><button class="copy-btn" @click="copyCode">{{ copied ? 'Copied!' : 'Copy' }}</button></div>
-        <pre><code>{{ CODE }}</code></pre>
+        <UPageBody class="docs-post-body">
+          <PostContent :html="BODY_HTML" />
+
+          <TurtleRunner :code="CODE" title="Python turtle example" lang="en" />
+
+          <div class="post-tags">
+            <UBadge color="primary" variant="subtle" icon="i-lucide-tag">python</UBadge>
+            <UBadge color="primary" variant="subtle" icon="i-lucide-tag">turtle</UBadge>
+            <UBadge color="primary" variant="subtle" icon="i-lucide-tag">concentric circles</UBadge>
+          </div>
+        </UPageBody>
       </div>
-      <TurtleRunner :code="CODE" :title="RUNNER_TITLE" lang="en" />
-    </section>
-
-    <section>
-      <h2>How it works</h2>
-      <ul class="keypoints">
-        <li v-for="(k, i) in KEYPOINTS" :key="i" v-html="k.replace(/\`([^\`]+)\`/g, '<code>$1</code>')"></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Step by step</h2>
-      <ol class="steps">
-        <li v-for="(st, i) in STEPS" :key="i">
-          <strong>{{ st.name }}.</strong> <span v-html="st.text.replace(/\`([^\`]+)\`/g, '<code>$1</code>')"></span>
-        </li>
-      </ol>
-    </section>
-
-    <section>
-      <h2>Common mistakes</h2>
-      <ul class="mistakes">
-        <li v-for="(m, i) in MISTAKES" :key="i" v-html="m.replace(/\`([^\`]+)\`/g, '<code>$1</code>')"></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Try it yourself</h2>
-      <p v-html="PRACTICE_HTML"></p>
-    </section>
-
-    <section>
-      <h2>Frequently asked questions</h2>
-      <dl class="faq">
-        <template v-for="f in FAQ" :key="f[0]">
-          <dt>{{ f[0] }}</dt>
-          <dd>{{ f[1] }}</dd>
-        </template>
-      </dl>
-    </section>
-
-    <section class="related">
-      <h2>More Python turtle tutorials</h2>
-      <p>New to turtle colors? Start with the <a href="/en/python-turtle-colors/">full color-name chart</a>. Then try more shapes from the tutorial collection.</p>
-      <a class="cta-link" href="/">Browse all 100+ Python turtle tutorials →</a>
-    </section>
-  </article>
+    </UPage>
+  </UContainer>
 </template>
-
-<style scoped>
-.en-shape-page { max-width: 820px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; color: #1f2933; line-height: 1.7; }
-.eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; font-weight: 700; color: #6b7280; margin: 0 0 .5rem; }
-.eyebrow a { color: #2563eb; text-decoration: none; }
-h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.2; margin: 0 0 1rem; color: #111827; }
-.lead { font-size: 1.1rem; color: #374151; margin: 0 0 1rem; }
-.intro { color: #374151; margin: 0 0 1.5rem; }
-h2 { font-size: 1.35rem; margin: 2rem 0 .8rem; color: #111827; }
-code { background: #f3f4f6; padding: .1em .35em; border-radius: 4px; font-size: .9em; }
-ul, ol { padding-left: 1.3rem; }
-li { margin: .35rem 0; }
-.snippet { border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; margin: 0 0 1rem; background: #0f172a; }
-.snippet-head { display: flex; align-items: center; justify-content: space-between; padding: .5rem .9rem; background: #1e293b; color: #cbd5e1; font-size: .85rem; }
-.copy-btn { background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: .25rem .7rem; font-size: .8rem; cursor: pointer; }
-.snippet pre { margin: 0; padding: .9rem; overflow-x: auto; }
-.snippet pre code { background: none; color: #e2e8f0; padding: 0; font-size: .85rem; line-height: 1.55; white-space: pre; }
-.faq dt { font-weight: 700; margin: 1rem 0 .25rem; color: #111827; }
-.faq dd { margin: 0 0 .5rem; color: #374151; }
-.related { margin-top: 2.5rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 1.25rem 1.5rem; }
-.related h2 { margin-top: 0; }
-.cta-link { display: inline-block; margin-top: .5rem; font-weight: 600; color: #1d4ed8; text-decoration: none; }
-.cta-link:hover { text-decoration: underline; }
-</style>

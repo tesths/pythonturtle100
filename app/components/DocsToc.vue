@@ -7,7 +7,13 @@ const props = defineProps<{
     depth?: number
   }>
   tags?: string[]
+  lang?: 'zh' | 'en'
 }>()
+
+const isEn = computed(() => props.lang === 'en')
+const tocTitle = computed(() => isEn.value ? 'On this page' : (toc?.title || '本页目录'))
+const tagsLabel = computed(() => isEn.value ? 'Tags' : '标签')
+const asideLabel = computed(() => isEn.value ? 'On this page' : '文章目录')
 
 const { toc } = useAppConfig()
 const tocLinks = computed(() => (props.links || []).filter(link => link.label && link.id && link.to))
@@ -145,10 +151,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <aside class="docs-toc-shell" aria-label="文章目录">
+  <aside class="docs-toc-shell" :aria-label="asideLabel">
     <details class="docs-toc-mobile lg:hidden">
       <summary>
-        <span>{{ toc?.title || '本页目录' }}</span>
+        <span>{{ tocTitle }}</span>
         <UIcon name="i-lucide-chevron-down" />
       </summary>
       <nav class="docs-toc-links">
@@ -166,7 +172,7 @@ onBeforeUnmount(() => {
     </details>
 
     <div class="hidden lg:block">
-      <p class="docs-toc-title">{{ toc?.title || '本页目录' }}</p>
+      <p class="docs-toc-title">{{ tocTitle }}</p>
       <nav class="docs-toc-links">
         <NuxtLink
           v-for="link in tocLinks"
@@ -182,7 +188,7 @@ onBeforeUnmount(() => {
 
       <div v-if="tags?.length" class="docs-toc-bottom">
         <USeparator type="dashed" />
-        <p class="docs-toc-label">标签</p>
+        <p class="docs-toc-label">{{ tagsLabel }}</p>
         <div class="docs-toc-tags">
           <UBadge
             v-for="tag in tags"
