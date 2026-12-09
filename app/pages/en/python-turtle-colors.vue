@@ -180,6 +180,7 @@ useHead({
         name: 'Python Turtle color names with RGB and hex',
         description: 'A table of the 151 base Tk color names recognized by Python turtle, with RGB values and hex codes.',
         url: canonicalUrl,
+        license: 'https://creativecommons.org/publicdomain/zero/1.0/',
         isAccessibleForFree: true,
         creator: { '@type': 'Organization', name: site.title, url: siteUrl }
       })
