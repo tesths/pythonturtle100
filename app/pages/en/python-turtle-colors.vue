@@ -283,6 +283,7 @@ useHead({
         Browse 100+ Python turtle drawing tutorials with complete, runnable code —
         every example runs right in your browser, no install needed.
       </p>
+      <a class="cta-link" href="/en/python-turtle-code/">Browse the ready-to-run code gallery →</a>
       <a class="cta-link" href="/">Explore Python turtle tutorials →</a>
     </section>
   </div>

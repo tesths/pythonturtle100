@@ -432,6 +432,11 @@ const routes = [
   '/en/python-turtle-branch/',
   '/en/python-turtle-fan/',
   '/en/python-turtle-concentric-circles/',
+  '/en/python-turtle-code/',
+  '/en/python-turtle-christmas-tree/',
+  '/en/python-turtle-snowflake/',
+  '/en/python-turtle-pumpkin/',
+  '/en/python-turtle-heart/',
   ...posts.map((post) => post.url),
   ...categories.map((item) => item.url),
   ...tags.map((item) => item.url),
@@ -456,6 +461,11 @@ for (const slugRoute of [
   '/en/python-turtle-umbrella/', '/en/python-turtle-staircase/', '/en/python-turtle-branch/',
   '/en/python-turtle-fan/', '/en/python-turtle-concentric-circles/'
 ]) handBuiltLastmod[slugRoute] = '2026-12-06'
+for (const slugRoute of [
+  '/en/python-turtle-code/', '/en/python-turtle-christmas-tree/',
+  '/en/python-turtle-snowflake/', '/en/python-turtle-pumpkin/',
+  '/en/python-turtle-heart/'
+]) handBuiltLastmod[slugRoute] = '2026-12-11'
 for (const entry of sitemapEntries) {
   const routePath = normalizePath(new URL(entry.loc).pathname)
   const post = posts.find((item) => item.url === routePath)
