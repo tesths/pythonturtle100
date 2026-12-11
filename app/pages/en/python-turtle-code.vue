@@ -12,9 +12,9 @@ definePageMeta({ layout: false })
 const siteUrl = site.url
 const canonicalUrl = siteUrl + '/en/python-turtle-code/'
 const ogImage = siteUrl + '/og-default.png'
-const TITLE = 'Python Turtle Code to Copy and Paste — 12+ Ready-to-Run Programs'
+const TITLE = 'Python Turtle Code to Copy and Paste — 16 Programs'
 const DESC =
-  'Copy and paste Python turtle code you can run instantly: squares, triangles, stars, spirals, flowers, mandala art and more. 12+ short, beginner-friendly programs with one-click copy and an in-browser runner.'
+  'Copy and paste Python turtle code you can run instantly: squares, stars, spirals, flowers and more. 16 short, ready-to-run programs with one-click copy.'
 
 type Program = {
   id: string
