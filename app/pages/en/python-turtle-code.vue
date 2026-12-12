@@ -476,6 +476,9 @@ useHead({
       <p>
         Want to know which color names turtle understands? Start with the
         <a href="/en/python-turtle-colors/">full color-name chart with RGB &amp; hex codes</a>,
+        keep the <a href="/en/python-turtle-cheatsheet/">command cheat sheet with live demos</a> open,
+        or turn your own picture into code with the
+        <a href="/en/python-turtle-image-to-code/">image-to-turtle converter</a>,
         then browse the complete library of
         <a href="/">Python turtle tutorials</a> — every example runs in your browser.
       </p>

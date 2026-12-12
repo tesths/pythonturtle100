@@ -284,6 +284,8 @@ useHead({
         every example runs right in your browser, no install needed.
       </p>
       <a class="cta-link" href="/en/python-turtle-code/">Browse the ready-to-run code gallery →</a>
+      <a class="cta-link" href="/en/python-turtle-cheatsheet/">Keep the command cheat sheet with live demos →</a>
+      <a class="cta-link" href="/en/python-turtle-image-to-code/">Convert an image to turtle code →</a>
       <a class="cta-link" href="/">Explore Python turtle tutorials →</a>
     </section>
   </div>
