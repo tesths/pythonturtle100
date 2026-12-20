@@ -1,28 +1,70 @@
 <script setup lang="ts">
 import site from '#content-data/site.json'
+import {
+  ENGLISH_HUB_PATH,
+  ENGLISH_SITE_NAME,
+  chineseCounterpartForEnglish,
+  englishCounterpartForChinese,
+  isEnglishPath,
+  normalizeRoutePath
+} from '~/utils/englishCatalog'
 
 const route = useRoute()
 const { header } = useAppConfig()
 
-const items = computed(() => site.menu.map((item: any) => ({
-  ...item,
-  active: route.path === item.to || (item.to !== '/' && route.path.startsWith(item.to))
-})))
+const isEnglish = computed(() => isEnglishPath(route.path))
+const currentPath = computed(() => normalizeRoutePath(route.path))
 
-// Language switch: on English pages link back to the Chinese site, otherwise
-// offer the English color cheat sheet as the entry point to the /en section.
-const isEnglish = computed(() => route.path.startsWith('/en/'))
+const englishMenu = [
+  { label: 'Tutorials', to: ENGLISH_HUB_PATH },
+  { label: 'Code gallery', to: '/en/python-turtle-code/' },
+  { label: 'Cheat sheet', to: '/en/python-turtle-cheatsheet/' },
+  { label: 'Colors', to: '/en/python-turtle-colors/' }
+]
+const englishResourcePaths = new Set(englishMenu.slice(1).map(item => item.to))
+
+const items = computed(() => {
+  if (isEnglish.value) {
+    return englishMenu.map(item => ({
+      ...item,
+      active: item.to === ENGLISH_HUB_PATH
+        ? !englishResourcePaths.has(currentPath.value)
+        : currentPath.value.startsWith(item.to)
+    }))
+  }
+
+  return site.menu.map((item: any) => ({
+    ...item,
+    active: route.path === item.to || (item.to !== '/' && route.path.startsWith(item.to))
+  }))
+})
+
+const headerTitle = computed(() => isEnglish.value ? ENGLISH_SITE_NAME : site.title)
+const headerTo = computed(() => isEnglish.value ? ENGLISH_HUB_PATH : (header?.to || '/'))
+const desktopSecondaryLink = computed(() => isEnglish.value
+  ? { to: '/en/python-turtle-image-to-code/', label: 'Image to code', icon: 'i-lucide-image' }
+  : { to: '/posts/', label: '全部文章', icon: 'i-lucide-files' })
+const desktopPrimaryLink = computed(() => isEnglish.value
+  ? { to: ENGLISH_HUB_PATH, label: 'All tutorials', icon: 'i-lucide-book-open' }
+  : { to: '/category/turtle100/', label: '100 题', icon: 'i-lucide-book-open' })
+
+// Language switch goes directly to the translated counterpart when one exists.
+// English-only pages fall back to the Chinese home; unpaired Chinese pages fall
+// back to the English hub.
 const langSwitch = computed(() => isEnglish.value
-  ? { label: '中文', to: '/', icon: 'i-lucide-languages' }
-  : { label: 'EN', to: '/en/python-turtle-colors/', icon: 'i-lucide-languages' })
+  ? { label: '中文', to: chineseCounterpartForEnglish(route.path), icon: 'i-lucide-languages' }
+  : { label: 'EN', to: englishCounterpartForChinese(route.path), icon: 'i-lucide-languages' })
 </script>
 
 <template>
   <UHeader
-    :title="site.title"
-    :to="header?.to || '/'"
+    :title="headerTitle"
+    :to="headerTo"
     mode="modal"
-    :menu="{ title: '站点导航', description: '浏览分类与文章索引' }"
+    :menu="{
+      title: isEnglish ? 'Browse the English site' : '站点导航',
+      description: isEnglish ? 'Tutorials, references and live tools' : '浏览分类与文章索引'
+    }"
     :ui="{
       root: 'app-header',
       container: 'app-header-container',
@@ -54,17 +96,17 @@ const langSwitch = computed(() => isEnglish.value
       />
       <LazyAppSearch />
       <UButton
-        to="/posts/"
-        label="全部文章"
-        icon="i-lucide-files"
+        :to="desktopSecondaryLink.to"
+        :label="desktopSecondaryLink.label"
+        :icon="desktopSecondaryLink.icon"
         color="neutral"
         variant="ghost"
         class="hidden xl:inline-flex"
       />
       <UButton
-        to="/category/turtle100/"
-        label="100 题"
-        icon="i-lucide-book-open"
+        :to="desktopPrimaryLink.to"
+        :label="desktopPrimaryLink.label"
+        :icon="desktopPrimaryLink.icon"
         color="primary"
         variant="soft"
         class="hidden xl:inline-flex"

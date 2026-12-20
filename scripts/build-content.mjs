@@ -411,6 +411,7 @@ const routes = [
   '/tag/',
   '/archives/',
   // English landing pages (hand-built Vue pages, not content posts).
+  '/en/',
   '/en/python-turtle-colors/',
   '/en/python-turtle-square/',
   '/en/python-turtle-triangle/',
@@ -456,7 +457,10 @@ if (duplicateRoutes.length) {
 const sitemapRoutes = routes.filter(isSitemapRoute)
 const sitemapEntries = [...new Map(sitemapRoutes.map((route) => [route, { loc: siteUrl(route), lastmod: '' }])).values()]
 // Hand-built English landing pages get an explicit lastmod so crawlers see freshness.
-const handBuiltLastmod = { '/en/python-turtle-colors/': '2026-12-06' }
+const handBuiltLastmod = {
+  '/en/': '2026-12-20',
+  '/en/python-turtle-colors/': '2026-12-06'
+}
 for (const slugRoute of [
   '/en/python-turtle-square/', '/en/python-turtle-triangle/', '/en/python-turtle-star/',
   '/en/python-turtle-circle/', '/en/python-turtle-spiral/', '/en/python-turtle-hexagon/',

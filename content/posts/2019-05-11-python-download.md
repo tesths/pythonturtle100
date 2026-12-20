@@ -1,7 +1,7 @@
 ---
-title: "Python 安装包下载"
+title: "Python 下载与安装：从官网获取并验证 Python 3"
 date: "2019-05-11T19:26:21-08:00"
-lastmod: "2020-03-28T00:33:40-08:00"
+lastmod: "2026-12-20T00:00:00+08:00"
 slug: "python-download"
 url: "/python-download/"
 author: "judi0713@sina.com"
@@ -11,26 +11,28 @@ tags:
   - "少儿编程"
   - "工具"
   - "软件"
-description: "Python 安装包下载，说明少儿编程学习中常用工具的下载、安装或配置方式。"
+description: "从 Python 官网选择适合系统的 Python 3 安装程序，完成安装并用终端验证。页面说明 Windows、macOS 与 Linux 的官方入口和常见问题。"
 draft: false
 ---
 
-Python Turtle 网提供 Python2 Python3 国内加速下载，可执行文件从官方网站下载，可校验 md5 信息。
+Python 的安装程序会随 Python 版本和操作系统更新。请从 [Python 官网下载页](https://www.python.org/downloads/) 选择当前受支持的 Python 3 版本，避免使用来历不明的镜像或多年未更新的安装包。
 
-如需其他软件，可在留言区留言。
+## 选择安装程序
 
-## Python 3.6.8 64 位
+- **Windows**：在官网选择 Windows 下载项。大多数新电脑使用 64 位安装程序。安装向导如提供 **Add python.exe to PATH** 选项，可按需要勾选，之后从命令提示符运行 Python 会更方便。
+- **macOS**：从官网选择 macOS 安装程序，并按安装器提示完成安装。
+- **Linux**：先查看发行版的软件包管理器和 Python 官方文档。系统工具依赖的 Python 不要随意替换。
 
-- [Python 3.6.8 64 位](https://judi.coding.net/s/2390091a-4382-47f9-a4cb-7bfadf4bbde9)（30.3 MB）
+Python 2 已停止维护，不适合作为新的学习环境。旧项目若必须使用特定版本，应先确认其依赖和安全风险，再从 Python 官网的版本归档中查找对应资料。
 
-## Python 3.6.8 32 位
+## 验证安装
 
-- [python-3.6.8](https://judi.coding.net/s/71c2aee7-1f5c-4b49-b984-3c2ae6502e8c)（29.3 MB）
+打开终端或命令提示符检查版本。Windows 可尝试 `py --version`，部分安装方式也支持 `python --version`。macOS 和 Linux 的 python.org 安装版通常使用 `python3 --version`。如果设备安装了多个 Python 版本，可使用带版本号的命令，例如 `python3.14 --version`。
 
-## Python 2.7.14 64 位
+如果命令没有找到 Python，检查安装器中的 PATH 选项，或重新打开终端后再试。系统可能预装多个 Python 版本，确认输出版本与刚安装的版本一致。
 
-- [Python 2.7.14 64 位](https://judi.coding.net/s/c30a3dd0-d02c-4afe-b5ff-e23a598ce819)（19.2 MB）
+## 运行 Turtle 示例
 
-## Python 2.7.14 32 位
+安装 Python 后，可在终端运行 `python3 -m turtledemo`，或替换为 Windows 上实际可用的 `python` / `py` 命令。如果 Turtle 演示窗口能打开，说明图形界面组件可用。Linux 或其他平台若遇到 `_tkinter` 缺失提示，请查看所用 Python 发行方的安装说明。更多用法见 [Python turtle 官方文档](https://docs.python.org/3/library/turtle.html)。
 
-- [Python 2.7.14 32 位](https://judi.coding.net/s/026b01b1-b858-47ad-8043-046cee0d891a)（18.3 MB）
+新手也可以从 [Python 官方入门教程](https://docs.python.org/3/tutorial/) 开始，再学习本站的 [Python Turtle 练习题](/category/turtle100/)。

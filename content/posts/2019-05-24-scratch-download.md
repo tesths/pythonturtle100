@@ -1,7 +1,7 @@
 ---
-title: "Scratch 安装包下载"
+title: "Scratch 下载与离线安装：使用 Scratch 官方应用"
 date: "2019-05-24T04:13:22-08:00"
-lastmod: "2020-03-28T00:32:29-08:00"
+lastmod: "2026-12-20T00:00:00+08:00"
 slug: "scratch-download"
 url: "/scratch-download/"
 author: "judi0713@sina.com"
@@ -11,36 +11,27 @@ tags:
   - "少儿编程"
   - "工具"
   - "软件"
-description: "Scratch 安装包下载，说明少儿编程学习中常用工具的下载、安装或配置方式。"
+description: "从 Scratch 官方下载页安装离线应用，或直接在浏览器中使用 Scratch。查看系统要求、安装步骤和项目保存方式。"
 draft: false
 ---
 
-Python Turtle 网提供常 Scratch 2.0 Scratch 3.0 国内加速下载。Scratch 从官方网站下载，可校验 md5 信息。
+Scratch 可以直接在浏览器中使用，也提供离线应用。请从 [Scratch 官方下载页](https://scratch.mit.edu/download/) 查看当前版本和系统要求。页面也保留了旧版本入口，只有旧项目确实需要时再考虑使用。
 
-文件为压缩包，解压缩即可得到可执行文件。
+## 在浏览器中使用
 
-如需其他软件，可在留言区留言。
+打开 [Scratch 编辑器](https://scratch.mit.edu/create/)，创建项目后可以在 Scratch 账号中保存，也可以按平台提供的方式下载项目文件。学校或家庭设备无法安装软件时，浏览器版本通常更容易开始。
 
-## Windows Scratch 3.0
+## 安装离线应用
 
-- [Windows Scratch 3.0](https://judi.coding.net/s/6373d6c5-921f-4a4f-a733-89ca48589dbe)（101.29 MB）
+1. 打开 Scratch 官方下载页并选择设备对应的应用或安装方式。
+2. 按页面列出的系统要求确认设备兼容性。
+3. 按设备平台完成安装。Windows、macOS 通常运行下载的安装程序；Microsoft Store、ChromeOS 或 Android 平板则按商店或系统提示安装。
+4. 启动 Scratch，新建一个项目并保存，再重新打开确认项目能正常读取。
 
-## Mac Scratch 3.0
+不同操作系统和版本的安装界面可能变化，请以官方页面当前说明为准。不要继续使用本站早期保存的 Scratch 2、Adobe AIR 或第三方网盘安装包作为默认下载来源。
 
-- [Mac Scratch 3.0](https://judi.coding.net/s/0a24e0b7-4935-4d52-be75-c5a8c0db8243)（122.94 MB）
+## 常见问题
 
-## Windows Scratch 2.0
-
-- [Windows Scratch 2.0](https://judi.coding.net/s/019d5347-a781-4d88-badf-b6cf2534591c)（101.29 MB）
-
-## Mac Scratch 2.0
-
-- [Mac Scratch 2.0](https://judi.coding.net/s/bb169d67-1f29-4693-b2af-e88c6b07d07e)（122.94 MB）
-
-## Windows AdobeAIRInstaller
-
-- [Windows AdobeAIRInstaller](https://judi.coding.net/s/7d50ddaf-323a-46e4-a09d-43dfb602eb73)（12.1 MB）
-
-## Mac AdobeAIR
-
-- [Mac AdobeAIR](https://judi.coding.net/s/f6595421-9d66-4fa6-a7e2-bbc376687543)（21.7 MB）
+- **没有安装权限怎么办？** 先尝试浏览器编辑器，或联系设备管理员安装官方应用。
+- **离线项目怎样备份？** 使用编辑器提供的保存或下载功能，将项目文件保存到可找回的位置。
+- **旧教程的界面不一样怎么办？** Scratch 2 与当前 Scratch 应用的按钮和菜单不同，学习新项目时优先参考当前编辑器界面。

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { zh_cn } from '@nuxt/ui/locale'
+import { en, zh_cn } from '@nuxt/ui/locale'
 import site from '#content-data/site.json'
+import { isEnglishPath } from '~/utils/englishCatalog'
 
 const siteUrl = site.url
 const defaultOgImage = `${siteUrl}/og-default.png`
 const route = useRoute()
+const uiLocale = computed(() => isEnglishPath(route.path) ? en : zh_cn)
 
 type AnalyticsWindow = Window & {
   gtag?: (...args: unknown[]) => void
@@ -89,7 +91,7 @@ useHead({
 </script>
 
 <template>
-  <UApp :locale="zh_cn">
+  <UApp :locale="uiLocale">
     <NuxtLoadingIndicator color="var(--ui-primary)" />
 
     <AppHeader />
@@ -98,6 +100,7 @@ useHead({
       <NuxtLayout>
         <NuxtPage />
       </NuxtLayout>
+      <EnglishRelatedLinks />
     </UMain>
 
     <AppFooter />

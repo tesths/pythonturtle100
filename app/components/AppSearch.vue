@@ -1,5 +1,12 @@
 <script setup lang="ts">
 import site from '#content-data/site.json'
+import {
+  ENGLISH_HUB_DESCRIPTION,
+  ENGLISH_HUB_PATH,
+  ENGLISH_HUB_TITLE,
+  ENGLISH_PAGES,
+  isEnglishPath
+} from '~/utils/englishCatalog'
 
 type SearchItem = {
   id: number | string
@@ -11,10 +18,14 @@ type SearchItem = {
   score: number
 }
 
+type SearchSource = Omit<SearchItem, 'score'>
+
 const open = ref(false)
 const query = ref('')
 const inputRef = ref<any>(null)
 const isMac = process.client ? /Mac|iPhone|iPad|iPod/.test(navigator.platform) : false
+const route = useRoute()
+const isEnglish = computed(() => isEnglishPath(route.path))
 
 const posts = site.posts as Array<{
   id: number | string
@@ -25,6 +36,36 @@ const posts = site.posts as Array<{
   tags?: string[]
 }>
 
+const englishSources: SearchSource[] = [
+  {
+    id: 'en-hub',
+    title: ENGLISH_HUB_TITLE,
+    url: ENGLISH_HUB_PATH,
+    summary: ENGLISH_HUB_DESCRIPTION,
+    categories: ['English hub'],
+    tags: ['Start here']
+  },
+  ...ENGLISH_PAGES.map(item => ({
+    id: item.path,
+    title: item.title,
+    url: item.path,
+    summary: item.summary,
+    categories: [item.groupTitle],
+    tags: ['English']
+  }))
+]
+
+const searchSources = computed<SearchSource[]>(() => isEnglish.value
+  ? englishSources
+  : posts.map(post => ({
+      id: post.id,
+      title: post.title || '',
+      url: post.url,
+      summary: post.summary || '',
+      categories: post.categories || [],
+      tags: post.tags || []
+    })))
+
 const normalize = (value: string) => value.toLowerCase().trim()
 const matches = (value: string, needle: string) => normalize(value).includes(needle)
 
@@ -34,12 +75,9 @@ const results = computed<SearchItem[]>(() => {
   if (!needle)
     return []
 
-  return posts
-    .map((post) => {
-      const title = post.title || ''
-      const summary = post.summary || ''
-      const categories = post.categories || []
-      const tags = post.tags || []
+  return searchSources.value
+    .map((source) => {
+      const { title, summary, categories, tags } = source
       let score = 0
 
       if (matches(title, needle)) score += 8
@@ -50,10 +88,11 @@ const results = computed<SearchItem[]>(() => {
       if (!score)
         return null
 
-      return { id: post.id, title, url: post.url, summary, categories, tags, score }
+      return { id: source.id, title, url: source.url, summary, categories, tags, score }
     })
     .filter((item): item is SearchItem => Boolean(item))
-    .sort((left, right) => right.score - left.score || left.title.localeCompare(right.title, 'zh-Hans-CN'))
+    .sort((left, right) => right.score - left.score
+      || left.title.localeCompare(right.title, isEnglish.value ? 'en' : 'zh-Hans-CN'))
     .slice(0, 8)
 })
 
@@ -102,6 +141,10 @@ watch(open, async (value) => {
   query.value = ''
 })
 
+watch(() => route.path, () => {
+  if (open.value) closeSearch()
+})
+
 onMounted(() => window.addEventListener('keydown', handleShortcut))
 onBeforeUnmount(() => window.removeEventListener('keydown', handleShortcut))
 </script>
@@ -112,11 +155,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleShortcut))
       color="neutral"
       variant="ghost"
       icon="i-lucide-search"
-      aria-label="搜索文章"
+      :aria-label="isEnglish ? 'Search tutorials and tools' : '搜索文章'"
       class="app-search-trigger"
       @click="toggleSearch"
     >
-      <span class="hidden xl:inline">搜索</span>
+      <span class="hidden xl:inline">{{ isEnglish ? 'Search' : '搜索' }}</span>
       <UKbd value="K" class="ml-2 hidden xl:inline-flex" />
     </UButton>
 
@@ -126,10 +169,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleShortcut))
           <template #header>
             <div class="flex items-start justify-between gap-3">
               <div>
-                <h2 class="text-base font-semibold text-(--ui-text-highlighted)">全站搜索</h2>
-                <p class="mt-1 text-sm text-(--ui-text-muted)">搜索标题、摘要、分类和标签</p>
+                <h2 class="text-base font-semibold text-(--ui-text-highlighted)">
+                  {{ isEnglish ? 'Search the English site' : '全站搜索' }}
+                </h2>
+                <p class="mt-1 text-sm text-(--ui-text-muted)">
+                  {{ isEnglish ? 'Search tutorials, references and live tools' : '搜索标题、摘要、分类和标签' }}
+                </p>
               </div>
-              <UButton color="neutral" variant="ghost" icon="i-lucide-x" aria-label="关闭搜索" @click="() => { closeSearch(); close() }" />
+              <UButton
+                color="neutral"
+                variant="ghost"
+                icon="i-lucide-x"
+                :aria-label="isEnglish ? 'Close search' : '关闭搜索'"
+                @click="() => { closeSearch(); close() }"
+              />
             </div>
           </template>
 
@@ -138,8 +191,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleShortcut))
             v-model="query"
             icon="i-lucide-search"
             size="xl"
-            placeholder="输入关键词，例如 海龟绘图"
-            aria-label="搜索文章"
+            :placeholder="isEnglish ? 'Try “square”, “colors” or “cheat sheet”' : '输入关键词，例如 海龟绘图'"
+            :aria-label="isEnglish ? 'Search Python turtle tutorials and tools' : '搜索文章'"
             autocomplete="off"
             autofocus
           />
@@ -147,8 +200,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleShortcut))
           <div class="mt-5 space-y-3">
             <template v-if="query.trim()">
               <p class="text-sm text-(--ui-text-muted)">
-                <span v-if="hasResults">找到 {{ results.length }} 条结果</span>
-                <span v-else>没有找到匹配的文章</span>
+                <span v-if="hasResults">
+                  {{ isEnglish ? `${results.length} results` : `找到 ${results.length} 条结果` }}
+                </span>
+                <span v-else>
+                  {{ isEnglish ? 'No matching pages' : '没有找到匹配的文章' }}
+                </span>
               </p>
 
               <div v-if="hasResults" class="space-y-2">
@@ -178,7 +235,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleShortcut))
             </template>
 
             <div v-else class="rounded-2xl border border-dashed border-(--ui-border) px-4 py-6 text-sm text-(--ui-text-muted)">
-              输入关键词后即可搜索文章。
+              {{ isEnglish ? 'Type to search Python turtle tutorials, references and tools.' : '输入关键词后即可搜索文章。' }}
             </div>
           </div>
         </UCard>

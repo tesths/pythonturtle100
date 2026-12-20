@@ -2,6 +2,13 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
+import {
+  ENGLISH_HUB_PATH,
+  ENGLISH_PAGES,
+  EN_COUNTERPARTS
+} from '../app/utils/englishCatalog.ts'
+import { buildProblemLearningLinks } from '../app/utils/problem-links.js'
+
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const LOCAL_OUTPUT = join(ROOT, '.output', 'public')
 const CLOUDFLARE_OUTPUT = join(ROOT, 'dist')
@@ -101,6 +108,37 @@ if (site && routes) {
     }
   }
 
+  const englishHubFile = outputFileForRoute(ENGLISH_HUB_PATH)
+  if (existsSync(englishHubFile)) {
+    const englishHubHtml = readFileSync(englishHubFile, 'utf8')
+    for (const page of ENGLISH_PAGES) {
+      check(
+        englishHubHtml.includes(`href="${page.path}"`),
+        `English hub missing tutorial link: ${page.path}`
+      )
+    }
+
+    for (const [number, slug] of Object.entries(EN_COUNTERPARTS)) {
+      const englishPath = `/en/python-turtle-${slug}/`
+      const chinesePath = `/turtle100-${number}/`
+      const englishFile = outputFileForRoute(englishPath)
+      const chineseFile = outputFileForRoute(chinesePath)
+
+      if (existsSync(englishFile)) {
+        check(
+          readFileSync(englishFile, 'utf8').includes(`href="${chinesePath}"`),
+          `English language switch missing ${chinesePath}: ${englishPath}`
+        )
+      }
+      if (existsSync(chineseFile)) {
+        check(
+          readFileSync(chineseFile, 'utf8').includes(`href="${englishPath}"`),
+          `Chinese language switch missing ${englishPath}: ${chinesePath}`
+        )
+      }
+    }
+  }
+
   for (const post of site.posts) {
     check(post.url && uniqueRoutes.has(post.url), `Post route missing from route index: ${post.url || post.title}`)
     check(post.contentFile?.endsWith('.json'), `Post content JSON missing from route index: ${post.url || post.title}`)
@@ -112,6 +150,31 @@ if (site && routes) {
       check(String(post.thumbnail).startsWith('/images/posts/'), `Post thumbnail is outside Nuxt image directory: ${post.url || post.title}`)
       check(existsSync(join(ROOT, 'public', post.thumbnail.replace(/^\//, ''))), `Post thumbnail asset missing: ${post.thumbnail}`)
     }
+  }
+
+  const problemUrls = new Set(site.homePosts.map((post) => post.url))
+  for (const post of site.homePosts) {
+    const path = outputFileForRoute(post.url)
+    if (!existsSync(path)) continue
+
+    const html = readFileSync(path, 'utf8')
+    const learning = buildProblemLearningLinks(post, site.homePosts, routes)
+    const learningLinks = [...learning.hubLinks, ...learning.relatedProblems]
+
+    check(html.includes('id="problem-learning-title"'), `Problem page missing learning section: ${post.url}`)
+    for (const link of learningLinks) {
+      check(html.includes(`href="${link.to}"`), `Problem page missing rendered link ${link.to}: ${post.url}`)
+    }
+  }
+
+  for (const post of site.posts) {
+    if (problemUrls.has(post.url)) continue
+    const path = outputFileForRoute(post.url)
+    if (!existsSync(path)) continue
+    check(
+      !readFileSync(path, 'utf8').includes('id="problem-learning-title"'),
+      `Non-problem post should not render problem learning links: ${post.url}`
+    )
   }
 
   const missingAssets = new Set()

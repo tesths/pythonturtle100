@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import site from '#content-data/site.json'
+import { EN_COUNTERPARTS } from '~/utils/englishCatalog'
+import { buildProblemLearningLinks, buildSurroundingPosts, problemNumberFromUrl } from '~/utils/problem-links.js'
 
 const postDetailModules = import.meta.glob('../../content-data/posts/*.json')
 
@@ -270,13 +272,6 @@ const socialImage = computed(() => post.value?.thumbnail
 // Reciprocal hreflang: Chinese question pages that have an English counterpart
 // under /en/python-turtle-<slug>/ point to it (and to themselves as zh-CN), so
 // Google treats the two as one page in two languages instead of duplicates.
-const EN_COUNTERPARTS: Record<number, string> = {
-  3: 'square', 4: 'triangle', 25: 'star', 22: 'circle', 72: 'spiral',
-  21: 'hexagon', 20: 'pentagon', 9: 'rectangle', 80: 'rocket', 8: 'cross',
-  24: 'dotted-line', 77: 'six-point-star', 68: 'spiral-square', 93: 'flower',
-  92: 'butterfly', 67: 'umbrella', 34: 'staircase', 79: 'branch', 81: 'fan',
-  73: 'concentric-circles'
-}
 const alternateLinks = computed(() => {
   const num = problemNumber.value
   if (!Number.isFinite(num)) return []
@@ -438,13 +433,6 @@ const termCards = computed(() => (isCategoryIndex.value ? site.categories : site
   icon: isCategoryIndex.value ? 'i-lucide-folder-tree' : 'i-lucide-tag'
 })))
 
-const postIndex = computed(() => {
-  const currentPost = post.value
-  if (!currentPost) return -1
-
-  return site.posts.findIndex((item: any) => item.url === currentPost.url)
-})
-
 type SurroundingPost = {
   title: string
   description: string
@@ -452,32 +440,16 @@ type SurroundingPost = {
   icon: string
 }
 
-const surroundingPosts = computed<SurroundingPost[]>(() => {
-  if (postIndex.value < 0) return []
+const surroundingPosts = computed<SurroundingPost[]>(() => post.value
+  ? buildSurroundingPosts(post.value, site.posts, site.homePosts)
+  : [])
 
-  const items: SurroundingPost[] = []
-  const previousPost = site.posts[postIndex.value + 1]
-  const nextPost = site.posts[postIndex.value - 1]
-
-  if (previousPost) {
-    items.push({
-      title: previousPost.title,
-      description: '上一篇',
-      to: previousPost.url,
-      icon: 'i-lucide-arrow-left'
-    })
+const problemLearning = computed<{ hubLinks: SurroundingPost[]; relatedProblems: SurroundingPost[] }>(() => {
+  if (!post.value || problemNumberFromUrl(post.value.url) === null) {
+    return { hubLinks: [], relatedProblems: [] }
   }
 
-  if (nextPost) {
-    items.push({
-      title: nextPost.title,
-      description: '下一篇',
-      to: nextPost.url,
-      icon: 'i-lucide-arrow-right'
-    })
-  }
-
-  return items
+  return buildProblemLearningLinks(post.value, site.homePosts, site.routes)
 })
 </script>
 
@@ -514,6 +486,52 @@ const surroundingPosts = computed<SurroundingPost[]>(() => {
           :title="runnerTitle"
           :keywords="runnerKeywords"
         />
+
+        <section
+          v-if="isProblemPage && (problemLearning.hubLinks.length || problemLearning.relatedProblems.length)"
+          class="mt-10 border-t border-default pt-6"
+          aria-labelledby="problem-learning-title"
+        >
+          <h2 id="problem-learning-title" class="text-xl font-semibold text-(--ui-text-highlighted)">
+            继续学习
+          </h2>
+
+          <div v-if="problemLearning.hubLinks.length" class="mt-5">
+            <h3 class="mb-3 text-base font-semibold text-(--ui-text-highlighted)">
+              相关知识点
+            </h3>
+            <UPageGrid>
+              <NuxtLink
+                v-for="item in problemLearning.hubLinks"
+                :key="`hub-${item.to}`"
+                :to="item.to"
+                class="flex h-full flex-col rounded-lg border border-(--ui-border) p-5 transition-colors hover:border-(--ui-primary)"
+              >
+                <UIcon :name="item.icon" class="mb-3 size-5 shrink-0 text-(--ui-primary)" />
+                <span class="text-base font-semibold text-(--ui-text-highlighted)">{{ item.title }}</span>
+                <span class="mt-1 text-sm text-(--ui-text-muted)">{{ item.description }}</span>
+              </NuxtLink>
+            </UPageGrid>
+          </div>
+
+          <div v-if="problemLearning.relatedProblems.length" class="mt-7">
+            <h3 class="mb-3 text-base font-semibold text-(--ui-text-highlighted)">
+              同类练习题
+            </h3>
+            <UPageGrid>
+              <NuxtLink
+                v-for="item in problemLearning.relatedProblems"
+                :key="`problem-${item.to}`"
+                :to="item.to"
+                class="flex h-full flex-col rounded-lg border border-(--ui-border) p-5 transition-colors hover:border-(--ui-primary)"
+              >
+                <UIcon :name="item.icon" class="mb-3 size-5 shrink-0 text-(--ui-primary)" />
+                <span class="text-base font-semibold text-(--ui-text-highlighted)">{{ item.title }}</span>
+                <span class="mt-1 text-sm text-(--ui-text-muted)">{{ item.description }}</span>
+              </NuxtLink>
+            </UPageGrid>
+          </div>
+        </section>
 
         <div v-if="post.tags?.length" class="post-tags">
           <UBadge
