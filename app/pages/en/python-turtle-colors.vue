@@ -30,7 +30,8 @@ const filtered = computed(() => {
 
 async function copy(text: string) {
   try {
-    if (import.meta.client && navigator?.clipboard) await navigator.clipboard.writeText(text)
+    await navigator.clipboard.writeText(text)
+    if (!text.startsWith('#')) trackTurtleEvent('code_copy', { example: 'color-snippet' })
     copied.value = text
     setTimeout(() => { if (copied.value === text) copied.value = '' }, 1200)
   } catch (e) {

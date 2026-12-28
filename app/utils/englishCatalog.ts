@@ -183,9 +183,9 @@ export const ENGLISH_GROUPS: EnglishGroup[] = [
       },
       {
         path: '/en/python-turtle-flower/',
-        title: 'How to Draw a Flower (Plum Blossom) in Python Turtle',
+        title: 'Python Turtle Flower Code to Copy, Run and Customize',
         shortTitle: 'Flower',
-        summary: 'Repeat half-circle petal arcs around a centre to build a blossom.'
+        summary: 'Choose the petal count, size and color, then copy the code for your flower.'
       },
       {
         path: '/en/python-turtle-rocket/',

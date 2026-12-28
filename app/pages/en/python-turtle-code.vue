@@ -14,7 +14,7 @@ const canonicalUrl = siteUrl + '/en/python-turtle-code/'
 const ogImage = siteUrl + '/og-default.png'
 const TITLE = 'Python Turtle Code to Copy and Paste — 16 Programs'
 const DESC =
-  'Copy and paste Python turtle code you can run instantly: squares, stars, spirals, flowers and more. 16 short, ready-to-run programs with one-click copy.'
+  'Copy and paste 16 Python turtle programs. Run easy drawings, flower art, rainbow spirals and a checkerboard online, then change the code to make your own.'
 
 type Program = {
   id: string
@@ -155,13 +155,13 @@ for r in range(10, 160, 15):
 
 t.speed(0)
 size = 40
+colors = ['black', 'white']
 for row in range(8):
     for col in range(8):
         t.penup()
         t.goto(col * size, row * size)
         t.pendown()
-        color = 'black' if (row + col) % 2 == 0 else 'white'
-        t.fillcolor(color)
+        t.fillcolor(colors[(row + col) % 2])
         t.begin_fill()
         for i in range(4):
             t.forward(size)
@@ -172,20 +172,26 @@ for row in range(8):
   },
   {
     id: 'art',
-    name: 'Art',
-    blurb: 'Prettier pieces built from arcs, rotation and symmetry — great to screenshot and share.',
+    name: 'Python turtle art',
+    blurb: 'Copy a flower, heart or mandala and experiment with color and symmetry.',
     programs: [
       {
         id: 'flower',
-        title: 'Flower',
-        note: 'Half-circle arcs repeated with a small turn fan out into petals.',
+        title: 'Flower drawing',
+        note: 'Change petals to 6 for a simpler flower. The turn adjusts to keep the ring closed.',
         code: `import turtle as t
 
 t.speed(0)
+t.hideturtle()
 t.pencolor('hotpink')
-for i in range(12):
-    t.circle(60, 180)
-    t.right(180 - 360 / 12)`
+petals = 12
+for i in range(petals):
+    for side in range(2):
+        t.circle(80, 60)
+        t.left(120)
+    t.left(360 / petals)
+t.dot(20, 'gold')
+t.done()`
       },
       {
         id: 'heart',
@@ -240,13 +246,13 @@ for i in range(36):
   },
   {
     id: 'games',
-    name: 'Games & animations',
-    blurb: 'Pure-drawing pieces that look like games or motion — no keyboard or input() needed, so they run anywhere.',
+    name: 'Motion patterns',
+    blurb: 'Trace the path of a bouncing ball or a snake using coordinates and loops.',
     programs: [
       {
         id: 'bouncing-ball',
         title: 'Bouncing dots',
-        note: 'A moving dot that bounces off the edges — an animation loop built only from drawing calls.',
+        note: 'Each dot marks the next position. Reverse dx or dy when the ball hits an edge.',
         code: `import turtle as t
 
 t.speed(0)
@@ -277,7 +283,9 @@ t.penup()
 for row in range(6):
     y = row * size
     for col in range(6):
-        x = col * size if row % 2 == 0 else (5 - col) * size
+        x = col * size
+        if row % 2 == 1:
+            x = (5 - col) * size
         t.goto(x, y)
         t.dot(18, 'seagreen')`
       }
@@ -285,21 +293,21 @@ for row in range(6):
   }
 ]
 
-const totalPrograms = CATEGORIES.reduce((n, c) => n + c.programs.length, 0)
-
-// --- Copy-to-clipboard: handles the shared data-copy-code markup -----------
-// These standalone pages do not mount PostContent.vue, so wire the buttons up
-// here. The markup still matches the site-wide nuxt-code-panel structure.
+const programs = CATEGORIES.flatMap(category => category.programs)
+const editors = ref(new Set<string>())
 const copiedId = ref('')
-function copyProgram(id: string, code: string) {
-  if (import.meta.client && navigator?.clipboard) {
-    navigator.clipboard.writeText(code).then(() => {
-      copiedId.value = id
-      setTimeout(() => { if (copiedId.value === id) copiedId.value = '' }, 1400)
-    }).catch(() => {})
-  } else if (import.meta.client) {
+const copyError = ref('')
+
+async function copyProgram(id: string, code: string) {
+  copyError.value = ''
+  try {
+    await navigator.clipboard.writeText(code)
     copiedId.value = id
     setTimeout(() => { if (copiedId.value === id) copiedId.value = '' }, 1400)
+    trackTurtleEvent('code_copy', { example: id })
+  } catch {
+    copiedId.value = ''
+    copyError.value = id
   }
 }
 
@@ -311,11 +319,11 @@ const FAQ = [
   },
   {
     q: 'Can I run this turtle code online without installing anything?',
-    a: 'Yes. Each card has a live runner below the code. Press the Run button and the drawing appears right in your browser. You can even edit the numbers in the editor and run again to see how the shape changes.'
+    a: 'Yes. Choose Run & edit on any example to open its editor and see the drawing. Change a number and press Run to draw it again.'
   },
   {
     q: 'Why does my copied turtle code open a window and then close?',
-    a: 'If you run a turtle program from a script and the window flashes and disappears, the program finished and exited. On this page the runner keeps drawing for you; in your own environment you can add turtle.done() or turtle.exitonclick() at the very end to keep the window open.'
+    a: 'Python exits when the script finishes. These programs import turtle as t, so add t.done() as the last line if your script needs to keep the drawing window open.'
   },
   {
     q: 'What is the simplest Python turtle code to copy?',
@@ -348,14 +356,12 @@ useSeoMeta({
 })
 
 // ItemList of every program, shared by CollectionPage and HowTo JSON-LD.
-const itemListElement = CATEGORIES.flatMap((c, ci) =>
-  c.programs.map((p, pi) => ({
-    '@type': 'ListItem',
-    position: ci * 100 + pi + 1,
-    name: p.title,
-    url: canonicalUrl + '#' + p.id
-  }))
-)
+const itemListElement = programs.map((program, index) => ({
+  '@type': 'ListItem',
+  position: index + 1,
+  name: program.title,
+  url: canonicalUrl + '#' + program.id
+}))
 
 useHead({
   htmlAttrs: { lang: 'en' },
@@ -423,11 +429,17 @@ useHead({
       <p class="eyebrow">Python turtle · code gallery</p>
       <h1>Python Turtle Code to Copy and Paste</h1>
       <p class="lead">
-        A gallery of short, ready-to-run Python turtle programs grouped by what they draw.
-        Click <strong>Copy</strong> to grab the code, or hit <strong>Run</strong> below any card
-        to watch it draw right in your browser — no install needed.
+        Choose one of {{ programs.length }} Python turtle examples. Copy it into a Python file
+        or select <strong>Run &amp; edit</strong> to try it in your browser.
       </p>
-      <p class="meta">{{ totalPrograms }} programs · 4 categories · every program runs as-is</p>
+      <nav class="gallery-index" aria-label="Find a drawing">
+        <div v-for="category in CATEGORIES" :key="category.id">
+          <a class="group-name" :href="'#' + category.id">{{ category.name }}</a>
+          <a v-for="program in category.programs" :key="program.id" :href="'#' + program.id">
+            {{ program.title }}
+          </a>
+        </div>
+      </nav>
     </section>
 
     <section
@@ -446,17 +458,20 @@ useHead({
           <h3 class="card-title">{{ p.title }}</h3>
           <p class="card-note">{{ p.note }}</p>
 
-          <div class="nuxt-code-panel" data-code-panel>
+          <p v-if="p.id === 'flower'" class="card-note">
+            <a href="/en/python-turtle-flower/">Customize flower petals, size and color →</a>
+          </p>
+          <div v-if="!editors.has(p.id)" class="nuxt-code-panel" data-code-panel>
             <div class="nuxt-code-toolbar">
-              <span>Python</span>
-              <button type="button" data-copy-code @click="copyProgram(p.id, p.code)">
+              <button type="button" class="open-editor" @click="editors.add(p.id)">Run &amp; edit</button>
+              <button type="button" data-copy-code aria-live="polite" @click="copyProgram(p.id, p.code)">
                 {{ copiedId === p.id ? 'Copied!' : 'Copy' }}
               </button>
             </div>
+            <p v-if="copyError === p.id" role="alert">Select the code below and copy it manually.</p>
             <pre><code>{{ p.code }}</code></pre>
           </div>
-
-          <TurtleRunner :code="p.code" :title="p.title" lang="en" />
+          <TurtleRunner v-else :code="p.code" :title="p.title" :example="p.id" manual-start lang="en" />
         </article>
       </div>
     </section>
@@ -480,7 +495,7 @@ useHead({
         or turn your own picture into code with the
         <a href="/en/python-turtle-image-to-code/">image-to-turtle converter</a>,
         then browse the complete library of
-        <a href="/">Python turtle tutorials</a> — every example runs in your browser.
+        <a href="/en/">Python turtle tutorials</a> — every example runs in your browser.
       </p>
     </section>
   </div>
@@ -492,13 +507,23 @@ useHead({
 .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; font-weight: 700; color: #6b7280; margin: 0 0 .5rem; }
 h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; margin: 0 0 1rem; color: #111827; }
 .lead { font-size: 1.08rem; color: #374151; margin: 0 0 .75rem; }
-.meta { font-size: .9rem; color: #6b7280; margin: 0; }
+.gallery-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; margin-top: 1.5rem; padding: 1.25rem; background: #f1f5f9; border-radius: 12px; }
+.gallery-index a { display: block; width: fit-content; padding: .18rem 0; font-size: .93rem; }
+.gallery-index .group-name { color: #111827; font-weight: 700; margin-bottom: .25rem; }
+a { color: #1d4ed8; }
+a:hover { text-decoration: underline; }
+.category, .card { scroll-margin-top: 6rem; }
+.card:target { border-color: #6366f1; }
+.nuxt-code-toolbar .open-editor { color: white; border-color: #6366f1; background: #4f46e5; }
+.nuxt-code-panel pre { max-height: 21rem; }
+.nuxt-code-panel [role=alert] { color: #fde68a; margin: .5rem 1rem; }
 .block { margin: 0 0 3rem; }
 h2 { font-size: 1.45rem; margin: 0 0 1rem; color: #111827; }
 .category-head { margin: 0 0 1.5rem; }
 .category-blurb { color: #4b5563; margin: .25rem 0 0; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
-.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.1rem; box-shadow: 0 1px 3px rgba(15, 23, 42, .04); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.5rem; align-items: start; }
+.card :deep(.turtle-runner__body) { grid-template-columns: minmax(0, 1fr); }
+.card { min-width: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.1rem; box-shadow: 0 1px 3px rgba(15, 23, 42, .04); }
 .card-title { font-size: 1.1rem; margin: 0 0 .35rem; color: #111827; }
 .card-note { font-size: .9rem; color: #4b5563; margin: 0 0 .9rem; }
 .faq dt { font-weight: 700; margin: 1.1rem 0 .25rem; color: #111827; }
@@ -507,6 +532,7 @@ h2 { font-size: 1.45rem; margin: 0 0 1rem; color: #111827; }
 .cta a { font-weight: 600; color: #1d4ed8; text-decoration: none; }
 .cta a:hover { text-decoration: underline; }
 @media (max-width: 560px) {
+  .gallery-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; padding: 1rem; }
   .cards { grid-template-columns: 1fr; }
 }
 </style>

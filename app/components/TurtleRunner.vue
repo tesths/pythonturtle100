@@ -6,6 +6,8 @@ import { moveHops, rotateSteps, normalizeSpeed } from '~/utils/turtle-timing.js'
 const props = defineProps<{
   code: string
   title?: string
+  example?: string
+  manualStart?: boolean
   keywords?: string[]
   lang?: 'zh' | 'en'
 }>()
@@ -77,6 +79,7 @@ const editorCode = ref(props.code || '')
 const status = ref<'idle' | 'running' | 'ok' | 'error'>('idle')
 const errorMessage = ref('')
 const copied = ref(false)
+const copyFailed = ref(false)
 const ranOnce = ref(false)
 
 // One step of the drawing timeline. The interpreter drives these in order.
@@ -103,6 +106,7 @@ let lastCssH = 0
 let animHandle = 0
 
 function resetBuffers() {
+  speedSetting = 3
   opLog = []
   currentFillPath = null
   fillPoints = []
@@ -541,7 +545,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.restore()
 }
 
-function run() {
+function run(manual = false) {
   status.value = 'running'
   errorMessage.value = ''
   if (animHandle) { cancelAnimationFrame(animHandle); animHandle = 0 }
@@ -550,13 +554,14 @@ function run() {
   // animate the replay. Running the interpreter is synchronous and cheap.
   try {
     runTurtle(editorCode.value, { surface })
+    if (manual) trackTurtleEvent('code_run', { example: props.example })
     // Begin animation on the next frame so the running state paints first.
-    requestAnimationFrame(() => startAnimation())
+    animHandle = requestAnimationFrame(() => startAnimation())
   } catch (e: any) {
     status.value = 'error'
     errorMessage.value = e && e.message ? e.message : String(e)
     // Still show whatever was drawn before the error, without animation.
-    requestAnimationFrame(() => renderStatic())
+    animHandle = requestAnimationFrame(() => renderStatic())
   }
 }
 
@@ -589,11 +594,16 @@ function resetToOriginal() {
 }
 
 async function copyCode() {
+  copyFailed.value = false
   try {
     await navigator.clipboard.writeText(editorCode.value)
     copied.value = true
+    trackTurtleEvent('code_copy', { example: props.example })
     window.setTimeout(() => { copied.value = false }, 1400)
-  } catch (_) { /* ignore */ }
+  } catch {
+    copied.value = false
+    copyFailed.value = true
+  }
 }
 
 let resizeTimer: any = null
@@ -607,16 +617,14 @@ function onResize() {
 }
 
 onMounted(() => {
-  // Run the program to learn the final transform, then paint ONLY the grid at
-  // that transform. The drawing then animates on top; nothing shifts.
-  prewarmAndPaintGrid()
   window.addEventListener('resize', onResize)
-  // Auto-run the reference solution so visitors immediately see it drawn.
-  window.setTimeout(() => run(), 300)
+  // Gallery editors mount on a user click. Tutorial previews run automatically.
+  run(props.manualStart)
 })
 
 onBeforeUnmount(() => {
   if (animHandle) cancelAnimationFrame(animHandle)
+  window.clearTimeout(resizeTimer)
   window.removeEventListener('resize', onResize)
 })
 
@@ -635,11 +643,14 @@ const hasCode = computed(() => Boolean(props.code && props.code.trim()))
           {{ copied ? t.copied : t.copy }}
         </button>
         <button type="button" class="tr-btn tr-btn--ghost" @click="resetToOriginal">{{ t.reset }}</button>
-        <button type="button" class="tr-btn tr-btn--primary" @click="run">{{ t.run }}</button>
+        <button type="button" class="tr-btn tr-btn--primary" @click="run(true)">{{ t.run }}</button>
       </div>
     </header>
 
-    <p class="turtle-runner__intro">{{ plainSummary }}</p>
+    <p v-if="copyFailed" role="alert" class="turtle-runner__intro">
+      {{ isEn ? 'Select the code and copy it manually.' : '请选中代码后手动复制。' }}
+    </p>
+    <p v-else class="turtle-runner__intro">{{ plainSummary }}</p>
 
     <div class="turtle-runner__body">
       <div class="turtle-runner__editor-wrap">

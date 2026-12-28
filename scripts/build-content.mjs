@@ -458,7 +458,10 @@ const sitemapRoutes = routes.filter(isSitemapRoute)
 const sitemapEntries = [...new Map(sitemapRoutes.map((route) => [route, { loc: siteUrl(route), lastmod: '' }])).values()]
 // Hand-built English landing pages get an explicit lastmod so crawlers see freshness.
 const handBuiltLastmod = {
-  '/en/': '2026-12-20',
+  '/en/': '2026-12-28',
+  '/en/python-turtle-code/': '2026-12-28',
+  '/en/python-turtle-flower/': '2026-12-28',
+  '/en/python-turtle-image-to-code/': '2026-12-28',
   '/en/python-turtle-colors/': '2026-12-06'
 }
 for (const slugRoute of [
@@ -466,19 +469,18 @@ for (const slugRoute of [
   '/en/python-turtle-circle/', '/en/python-turtle-spiral/', '/en/python-turtle-hexagon/',
   '/en/python-turtle-pentagon/', '/en/python-turtle-rectangle/', '/en/python-turtle-rocket/',
   '/en/python-turtle-cross/', '/en/python-turtle-dotted-line/', '/en/python-turtle-six-point-star/',
-  '/en/python-turtle-spiral-square/', '/en/python-turtle-flower/', '/en/python-turtle-butterfly/',
+  '/en/python-turtle-spiral-square/', '/en/python-turtle-butterfly/',
   '/en/python-turtle-umbrella/', '/en/python-turtle-staircase/', '/en/python-turtle-branch/',
   '/en/python-turtle-fan/', '/en/python-turtle-concentric-circles/'
 ]) handBuiltLastmod[slugRoute] = '2026-12-06'
 for (const slugRoute of [
-  '/en/python-turtle-code/', '/en/python-turtle-christmas-tree/',
+  '/en/python-turtle-christmas-tree/',
   '/en/python-turtle-snowflake/', '/en/python-turtle-pumpkin/',
   '/en/python-turtle-heart/'
 ]) handBuiltLastmod[slugRoute] = '2026-12-11'
 for (const slugRoute of [
   '/en/python-turtle-snowman/', '/en/python-turtle-cheatsheet/',
-  '/en/python-turtle-write/', '/en/python-turtle-speed/',
-  '/en/python-turtle-image-to-code/'
+  '/en/python-turtle-write/', '/en/python-turtle-speed/'
 ]) handBuiltLastmod[slugRoute] = '2026-12-12'
 for (const entry of sitemapEntries) {
   const routePath = normalizePath(new URL(entry.loc).pathname)

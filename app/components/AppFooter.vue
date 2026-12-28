@@ -26,7 +26,7 @@ const footerLinks = computed(() => isEnglish.value
 </script>
 
 <template>
-  <UFooter>
+  <UFooter :ui="{ right: 'flex-wrap gap-y-1' }">
     <template #left>
       <span>{{ credits }}</span>
     </template>

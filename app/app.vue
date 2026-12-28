@@ -8,14 +8,10 @@ const defaultOgImage = `${siteUrl}/og-default.png`
 const route = useRoute()
 const uiLocale = computed(() => isEnglishPath(route.path) ? en : zh_cn)
 
-type AnalyticsWindow = Window & {
-  gtag?: (...args: unknown[]) => void
-}
-
 const trackPageView = () => {
   if (!import.meta.client) return
 
-  const gtag = (window as AnalyticsWindow).gtag
+  const gtag = window.gtag
   if (typeof gtag !== 'function') return
 
   gtag('event', 'page_view', {

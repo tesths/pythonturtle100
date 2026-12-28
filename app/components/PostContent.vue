@@ -15,11 +15,19 @@ onMounted(() => {
 
     const panel = button.closest('[data-code-panel]')
     const code = panel?.querySelector('pre')?.textContent || ''
-    await navigator.clipboard.writeText(code)
+    const english = document.documentElement.lang === 'en'
     const previous = button.textContent || '复制'
-    button.textContent = '已复制'
+    button.disabled = true
+    try {
+      await navigator.clipboard.writeText(code)
+      trackTurtleEvent('code_copy', { example: 'article' })
+      button.textContent = english ? 'Copied' : '已复制'
+    } catch {
+      button.textContent = english ? 'Copy manually' : '请手动复制'
+    }
     window.setTimeout(() => {
       button.textContent = previous
+      button.disabled = false
     }, 1400)
   }, { signal: controller.signal })
 })

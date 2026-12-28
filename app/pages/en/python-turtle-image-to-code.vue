@@ -38,7 +38,7 @@ const FAQ: Faq[] = [
   },
   {
     q: 'How do I keep the code short?',
-    a: 'The quality level controls how many pixels are sampled. Low merges the image into a coarser grid for a few hundred lines; High keeps a finer grid. Photos with smooth gradients produce more lines than flat logos.'
+    a: 'Low samples up to 34 dots along the longest side. Medium uses 52 and High uses 72. A white or transparent background cuts the number of dots in the program.'
   }
 ]
 
@@ -122,7 +122,8 @@ const hasImage = ref(false)
 const copied = ref(false)
 const imgEl = ref<HTMLImageElement | null>(null)
 
-const EXAMPLE_CODE = ref('')
+let imageRequest = 0
+let isExample = true
 
 // Build one line of turtle code: pen up, jump to (x,y), set colour, draw a dot.
 function dotLine(x: number, y: number, r: number, g: number, b: number, size: number) {
@@ -133,9 +134,9 @@ function dotLine(x: number, y: number, r: number, g: number, b: number, size: nu
 // browser path: called only after an <img> is loaded (client-side).
 function convertImage(img: HTMLImageElement, q: Quality): string {
   const cfg = QUALITY[q]
-  const ratio = img.naturalHeight / img.naturalWidth || 1
-  const W = Math.max(8, Math.min(cfg.width, Math.round(cfg.width)))
-  const H = Math.max(8, Math.round(W * ratio))
+  const scale = cfg.width / Math.max(1, img.naturalWidth, img.naturalHeight)
+  const W = Math.max(1, Math.round(img.naturalWidth * scale))
+  const H = Math.max(1, Math.round(img.naturalHeight * scale))
   const canvas = document.createElement('canvas')
   canvas.width = W
   canvas.height = H
@@ -146,11 +147,7 @@ function convertImage(img: HTMLImageElement, q: Quality): string {
 
   const step = cfg.step
   const dotSize = Math.max(2, Math.round(step * 1.15))
-  const lines: string[] = [
-    'import turtle as t',
-    't.speed(0)',
-    't.hideturtle()'
-  ]
+  const lines: string[] = []
 
   for (let row = 0; row < H; row++) {
     // Merge horizontally-adjacent near-identical colours into runs so a flat
@@ -188,7 +185,15 @@ function convertImage(img: HTMLImageElement, q: Quality): string {
       col = end
     }
   }
-  return lines.join('\n')
+  if (!lines.length) throw new Error('Choose an image with some color on the white or transparent background.')
+  return [
+    'import turtle as t',
+    't.colormode(255)',
+    't.speed(0)',
+    't.hideturtle()',
+    ...lines,
+    't.done()'
+  ].join('\n')
 }
 
 // Draw a small built-in smiley on a canvas so the page demos with no upload.
@@ -225,16 +230,24 @@ function makeExampleImage(): string {
   return canvas.toDataURL('image/png')
 }
 
-function loadExample() {
-  if (typeof window === 'undefined') return
-  const url = makeExampleImage()
-  if (!url) return
+function loadImage(url: string, file?: File) {
+  const request = ++imageRequest
+  hasImage.value = false
+  convertError.value = ''
+  generatedCode.value = ''
+  imageName.value = file?.name || 'Example smiley'
   const img = new Image()
   img.onload = () => {
+    if (file) URL.revokeObjectURL(url)
+    if (request !== imageRequest) return
+    isExample = !file
     imgEl.value = img
     hasImage.value = true
-    imageName.value = 'Example smiley'
     doConvert()
+  }
+  img.onerror = () => {
+    if (file) URL.revokeObjectURL(url)
+    if (request === imageRequest) convertError.value = 'Could not read that image file.'
   }
   img.src = url
 }
@@ -248,8 +261,11 @@ function doConvert() {
   }
   converting.value = true
   try {
+    copied.value = false
     generatedCode.value = convertImage(img, quality.value)
+    if (!isExample) trackTurtleEvent('image_convert', { quality: quality.value })
   } catch (e: any) {
+    generatedCode.value = ''
     convertError.value = e && e.message ? e.message : 'Conversion failed.'
   } finally {
     converting.value = false
@@ -261,6 +277,7 @@ function onFileChange(ev: Event) {
   const file = input.files && input.files[0]
   if (!file) return
   readFile(file)
+  input.value = ''
 }
 
 function readFile(file: File) {
@@ -268,40 +285,17 @@ function readFile(file: File) {
     convertError.value = 'That file is not an image. Please choose a PNG, JPG or GIF.'
     return
   }
-  convertError.value = ''
-  const url = URL.createObjectURL(file)
-  const img = new Image()
-  img.onload = () => {
-    imgEl.value = img
-    hasImage.value = true
-    imageName.value = file.name
-    URL.revokeObjectURL(url)
-    doConvert()
-  }
-  img.onerror = () => {
-    URL.revokeObjectURL(url)
-    convertError.value = 'Could not read that image file.'
-  }
-  img.src = url
+  loadImage(URL.createObjectURL(file), file)
 }
 
-let dragDepth = 0
-function onDragOver(ev: DragEvent) {
-  ev.preventDefault()
-  dragDepth += 1
-}
-function onDragLeave(ev: DragEvent) {
-  ev.preventDefault()
-  dragDepth = Math.max(0, dragDepth - 1)
-}
 function onDrop(ev: DragEvent) {
   ev.preventDefault()
-  dragDepth = 0
   const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]
   if (file) readFile(file)
 }
 
 function setQuality(q: Quality) {
+  if (quality.value === q) return
   quality.value = q
   if (hasImage.value && imgEl.value) doConvert()
 }
@@ -311,17 +305,19 @@ async function copyCode() {
   try {
     await navigator.clipboard.writeText(generatedCode.value)
     copied.value = true
+    trackTurtleEvent('code_copy', { example: 'image-to-code' })
     window.setTimeout(() => { copied.value = false }, 1400)
-  } catch (_) { /* ignore */ }
+  } catch {
+    convertError.value = 'Select the generated code and copy it manually.'
+  }
 }
 
 const lineCount = computed(() => (generatedCode.value ? generatedCode.value.split('\n').length : 0))
 
 onMounted(() => {
-  // Seed the runner with a guaranteed-runnable reference so the page shows a
-  // live drawing even before the visitor uploads anything (SSR-safe: this only
-  // touches the DOM once mounted).
-  loadExample()
+  // Keep the automatic preview out of user conversion counts.
+  const url = makeExampleImage()
+  if (url) loadImage(url)
 })
 </script>
 
@@ -332,8 +328,8 @@ onMounted(() => {
       <h1>Image to Python Turtle Code Converter</h1>
       <p class="lead">
         Upload a picture and turn it into runnable <strong>Python turtle</strong> code, right in your
-        browser. Choose a quality level, press <strong>Convert</strong>, copy the generated program,
-        and hit <strong>Run</strong> to watch the turtle paint your image back as a field of dots.
+        browser. Choose a quality level, preview the drawing and copy the complete Python program.
+        The code includes <code>t.colormode(255)</code> for desktop Python.
         Nothing is uploaded — the conversion happens entirely on your device.
       </p>
     </section>
@@ -342,9 +338,8 @@ onMounted(() => {
       <section class="tool" aria-label="Image to turtle code converter">
         <div
           class="dropzone"
-          :class="{ 'is-drag': false, 'has-image': hasImage }"
-          @dragover="onDragOver"
-          @dragleave="onDragLeave"
+          :class="{ 'has-image': hasImage }"
+          @dragover.prevent
           @drop="onDrop"
         >
           <div class="dropzone-inner">
@@ -384,9 +379,11 @@ onMounted(() => {
         </div>
 
         <TurtleRunner
+          v-if="generatedCode"
           :key="generatedCode"
           :code="generatedCode"
           title="Image to turtle code"
+          example="image-to-code"
           lang="en"
         />
       </section>
@@ -450,10 +447,9 @@ onMounted(() => {
       <h2>Tips for better results</h2>
       <ul class="tips">
         <li><strong>Start simple.</strong> Logos, icons and flat-colour cartoons convert far more cleanly than busy photographs.</li>
-        <li><strong>Fewer colours, cleaner code.</strong> Images with a limited palette produce shorter programs and clearer pictures.</li>
+        <li><strong>Use a white background.</strong> The converter skips near-white and transparent pixels to reduce the program size.</li>
         <li><strong>Raise the quality level</strong> when you want more detail; drop it to Low when you want a compact program that runs almost instantly.</li>
-        <li><strong>Square-ish images</strong> keep the aspect ratio tidy and avoid stretched dots.</li>
-        <li><strong>Mind the size.</strong> A high grid means thousands of lines — great for a demo, heavier to scroll. Copy it if you want to edit elsewhere.</li>
+        <li><strong>Mind the size.</strong> A high grid can produce thousands of lines. Copy the program to edit it in your own Python environment.</li>
       </ul>
     </section>
 
@@ -475,7 +471,7 @@ onMounted(() => {
         <a href="/en/python-turtle-colors/">turtle colour names with RGB and hex codes</a>, or grab
         the <a href="/en/python-turtle-cheatsheet/">one-page turtle cheatsheet</a> for every command
         this converter uses. Or head back to
-        <a href="/">all Python turtle tutorials</a>.
+        <a href="/en/">all Python turtle tutorials</a>.
       </p>
     </section>
   </div>
@@ -488,7 +484,7 @@ onMounted(() => {
 h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; margin: 0 0 1rem; color: #111827; }
 .lead { font-size: 1.08rem; color: #374151; margin: 0; }
 .tool { margin: 0 0 2.75rem; border: 1px solid #e5e7eb; border-radius: 14px; padding: 1.1rem; background: #fff; box-shadow: 0 10px 30px -20px rgba(15,23,42,.4); }
-.dropzone { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 1.6rem 1rem; text-align: center; background: #f8fafc; transition: border-color .15s, background .15s; }
+.dropzone { overflow-wrap: anywhere; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 1.6rem 1rem; text-align: center; background: #f8fafc; transition: border-color .15s, background .15s; }
 .dropzone.has-image { border-color: #86efac; background: #f0fdf4; }
 .dropzone-inner { display: flex; flex-direction: column; align-items: center; gap: .55rem; }
 .drop-title { margin: 0; font-weight: 700; color: #334155; }
@@ -518,5 +514,6 @@ h2 { font-size: 1.45rem; margin: 0 0 1rem; color: #111827; }
 .cta a { font-weight: 600; color: #1d4ed8; text-decoration: none; }
 .cta a:hover { text-decoration: underline; }
 .noscript { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: .8rem 1rem; color: #92400e; font-size: .88rem; }
-code { background: #f1f5f9; padding: .1rem .35rem; border-radius: .3rem; font-size: .88em; }
+.nuxt-code-panel pre { max-height: 16rem; }
+p code { background: #f1f5f9; padding: .1rem .35rem; border-radius: .3rem; font-size: .88em; }
 </style>
