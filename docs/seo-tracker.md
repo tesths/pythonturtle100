@@ -194,5 +194,7 @@ GSC 网页搜索，全部设备，按太平洋日期统计。展示采用每日�
 - turtle100-22 的 hreflang 互指（zh-CN / en / x-default），en 对应 `/en/python-turtle-circle/` 200 并回指。
 - 浏览器实渲染：`/turtle-run/` 的 TurtleRunner（编辑框、「▶ 运行」、画布）存在，点击可运行；`/python-turtle-colors/` 表格 162 行（151 色）；`/turtle100-22/` 的「两种写法」与内链可见。
 - 分类页与文章列表：`/category/turtle-detailed/` 有 turtle-run；`/category/widely-used-functions/` 有 python-turtle-colors；`/posts/` 含两篇新文章。
+- 浏览器控制台见 `Hydration completed but contains mismatches` 警告（改动页与未改动的 turtle100-1 都有，属既有站内问题，非本次引入）；页面内容渲染正常。
+- 部署过程中曾观察到 503（12:05），部署完成后全部恢复 200。
 
 **后续**：2027-01-25 前后在 GSC 查上述 6 页的收录与展示（不要重复请求索引）。
