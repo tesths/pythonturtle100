@@ -1,6 +1,6 @@
 # Python Turtle 100 SEO 跟进记录
 
-更新于 **2026-12-28 19:53（北京时间）**。第二轮已上线，下一次复查在 **2027-01-05**。先核对 Google 抓取和 GA4 事件，再决定是否试改 Speed 标题。
+更新于 **2026-12-28 20:06（北京时间）**。第二轮与中文页 P0/P1 优化均已上线，下一次复查在 **2027-01-05**。先核对 Google 抓取和 GA4 事件，再决定是否试改 Speed 标题。
 
 ## 下次从这里开始
 
@@ -9,6 +9,7 @@
 | 2027-01-05 | [GSC 网址检查](https://search.google.com/search-console?resource_id=sc-domain%3Apythonturtle100.com) · [GA4 事件](https://analytics.google.com/analytics/web/#/a410575629p557189647/reports/explorer?params=_u..nav%3Dmaui&ruid=top-events,business-objectives,examine-user-behavior&collectionId=business-objectives&r=top-events) | 核实第二轮 4 个页面的新版抓取、两条历史 noindex、9 篇中文题解和 3 项事件。填写[复查表](#review)。 |
 | 2027-01-05 至 01-12 | [GSC 效果](https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Apythonturtle100.com) | 核对英国节后恢复、美国点击、花朵词落地页和 Speed / Write 的表现。按[实验条件](#speed)记录决定。 |
 | 2027-01-19 前后 | [上线前 28 天](https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Apythonturtle100.com&start_date=20261121&end_date=20261218&metrics=CLICKS%2CIMPRESSIONS%2CCTR%2CPOSITION&breakdown=date) · [上线后 28 天](https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Apythonturtle100.com&start_date=20261220&end_date=20270116&metrics=CLICKS%2CIMPRESSIONS%2CCTR%2CPOSITION&breakdown=date) | 等数据稳定覆盖到 01-16，填完[第一轮对照表](#baseline)。注明第二轮上线日、各页重抓日和节日页变化。 |
+| 2027-01-25 前后 | [GSC 网址检查](https://search.google.com/search-console?resource_id=sc-domain%3Apythonturtle100.com) · [GSC 效果](https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Apythonturtle100.com) | 查中文页 P0/P1 的收录与展示：`/turtle100-22/`、`/turtle-run/`、`/python-turtle-colors/`、`/draw-multi-angle-star/`、`/draw-circle/`、`/explain-draw-circle/`。 |
 
 每次复查先记报告截止日。若末日数据仍在处理，标记为“待补”，等窗口完整后再比较。保留历史行，更新本页首段、下一次检查日期，并在[发布和复盘日志](#log)追加日期、判断和证据。
 
@@ -146,6 +147,7 @@ GSC 域名资源 `pythonturtle100.com`，网页搜索，全部设备，按太平
 | 2026-12-28 | 完成首周复查。英文首页和 triangle 已独立收录，cross 实时测试通过。首批 10 道题仅第 104 题在部署后重抓并独立收录，另 9 题的抓取记录均早于部署。 | 2027-01-05 查重抓和节后趋势，2027-01-19 做 28 天对比 |
 | 2026-12-28 | 19:44 北京时间第二轮发布。代码库目录、按需运行、可调花朵程序、图片转代码修复及使用事件已上线。150 项测试、233 条路由校验、GitHub CI、Cloudflare Pages 和生产站浏览器复测通过。[提交 0e8d6e1](https://github.com/tesths/pythonturtle100/commit/0e8d6e14e96ab036b4d556b967fe1cca1b041d7d) · [CI](https://github.com/tesths/pythonturtle100/actions/runs/52287849042) | 2027-01-05 查新版抓取和工具使用 |
 | 2026-12-28 | 19:53 核对 GA4。常规报告截至 12-27，实时报告暂无用户。3 项新事件的后台接收状态待确认。[报告和事件定义](#review) | 2027-01-05 查事件数、用户数和报告截止日 |
+| 2026-12-28 | 20:0x 中文页 P0/P1 优化上线：提交 [8ac59b8](https://github.com/tesths/pythonturtle100/commit/8ac59b8)、推送 main → GitHub Actions `Check` 成功（[run 52290612745](https://github.com/tesths/pythonturtle100/actions/runs/52290612745)）→ Cloudflare Pages 自动部署。线上冒烟通过：`/turtle100-22/`、`/draw-circle/`、`/explain-draw-circle/`、`/draw-multi-angle-star/`、`/turtle-run/`、`/python-turtle-colors/` 均 200；首页/分类/sitemap/robots/RSS 200；随机路径 404；新页 canonical 自指、robots index、JSON-LD（BlogPosting + BreadcrumbList，t22/star 另有 HowTo）；sitemap 163 loc 含两个新 URL，lastmod 2026-12-28；turtle100-22 hreflang 互指 en/python-turtle-circle（200）；turtle-run 与 colors 页的 TurtleRunner/表格在浏览器实渲染；draw-circle 与 explain-draw-circle 的回链在线上可见 | 2027-01-25 查 turtle100-22、turtle-run、python-turtle-colors 的 GSC 展示/收录 |
 | 2026-12-28 | 中文关键词调研后做 P0/P1 中文页优化：turtle100-22 标题改「画圆」+ 首段加两种画圆写法 + 链到 draw-circle/explain-draw-circle；draw-circle 与 explain-draw-circle 回链 turtle100-22；draw-multi-angle-star 标题加「五角星」；新增 /turtle-run/（在线运行入口页）与 /python-turtle-colors/（151 色颜色表）。124 篇、235 条路由，150 项测试与 verify 通过。词汇见 [中文调研 09-报告](../money-keywords-turtle-zh-2026-12-28/09-报告.md) | 2027-01-25 查 turtle100-22、turtle-run、python-turtle-colors 的 GSC 展示 |
 
 ## 2026-12-28 首周复查
@@ -172,3 +174,25 @@ GSC 网页搜索，全部设备，按太平洋日期统计。展示采用每日�
 - 2026-12-28 19:46 北京时间，代码库、花朵页 GSC 实时测试均显示可编入索引。正式收录版本和重抓日期以后续网址检查为准。生产站 sitemap 共 161 个网址，英文首页、代码库、花朵、图片转换页 lastmod 为 2026-12-28。
 - [首周查询与落地页](#review)显示花朵词和艺术代码词都落在代码库。复查时同时看代码库和花朵页，记录流量在两页之间的变化。
 - 2026-12-13 至 2026-12-26，Speed 为 4 点击 / 686 展示 / CTR 0.6% / 平均排名 7.7。按[标题实验条件](#speed)复核。部署后的 GA4 事件、触发条件和后台核实进度见[复查表](#review)。
+
+## 2026-12-28 中文页 P0/P1 上线与线上验证
+
+**发布**：提交 `8ac59b8`（feat(SEO/zh)），已推 origin/main；GitHub Actions `Check` 成功（[run 52290612745](https://github.com/tesths/pythonturtle100/actions/runs/52290612745)），Cloudflare Pages 自动部署完成。
+
+**改动范围**：
+- `turtle100-22`：title 改「画圆」，description 与首段加入两种画圆写法，内链 draw-circle / explain-draw-circle；lastmod 2026-12-28。
+- `draw-circle`、`explain-draw-circle`：尾部加回链 → /turtle100-22/。
+- `draw-multi-angle-star`：title 加「五角星」，description/首段加「海龟绘图五角星怎么画」。
+- 新增 `/turtle-run/`（在线运行入口页，挂 TurtleRunner）；新增 `/python-turtle-colors/`（151 色全表）。
+- `app/pages/[...slug].vue`：`TOPIC_RUNNER_PATHS` 加 `/turtle-run/`。
+
+**线上冒烟（2026-12-28 20:06 北京时间，全部通过）**：
+- 200：`/`、`/turtle100-22/`、`/draw-circle/`、`/explain-draw-circle/`、`/draw-multi-angle-star/`、`/turtle-run/`、`/python-turtle-colors/`、`/sitemap.xml`、`/robots.txt`、`/rss.xml`；随机不存在路径 → 404。
+- title / description / canonical 自指 / robots(index, follow) 正确；OG、twitter:card 存在。
+- JSON-LD：四页均 BlogPosting + BreadcrumbList；turtle100-22、draw-multi-angle-star、turtle-run 另有 HowTo。
+- sitemap 163 个 loc，含两个新 URL；lastmod 2026-12-28；RSS 含两个新文章。
+- turtle100-22 的 hreflang 互指（zh-CN / en / x-default），en 对应 `/en/python-turtle-circle/` 200 并回指。
+- 浏览器实渲染：`/turtle-run/` 的 TurtleRunner（编辑框、「▶ 运行」、画布）存在，点击可运行；`/python-turtle-colors/` 表格 162 行（151 色）；`/turtle100-22/` 的「两种写法」与内链可见。
+- 分类页与文章列表：`/category/turtle-detailed/` 有 turtle-run；`/category/widely-used-functions/` 有 python-turtle-colors；`/posts/` 含两篇新文章。
+
+**后续**：2027-01-25 前后在 GSC 查上述 6 页的收录与展示（不要重复请求索引）。
