@@ -85,7 +85,8 @@ const TOPIC_RUNNER_PATHS = new Set([
   '/draw-polygon/',
   '/draw-circle/',
   '/draw-multi-angle-star/',
-  '/explain-draw-circle/'
+  '/explain-draw-circle/',
+  '/turtle-run/'
 ])
 const isTopicRunnerPage = computed(() => TOPIC_RUNNER_PATHS.has(contentPath.value))
 // 是否展示运行器：题目页 或 配了 runnerCode 的白名单专题页。
